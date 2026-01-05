@@ -37,7 +37,7 @@ public class ProfileService {
 
         Profile profile = profileRepository.findById(currentUserId)
                 .orElse(Profile.builder()
-                        .user(user)
+                        .userId(user.getUserId())
                         .color(request.color())
                         .border(request.border())
                         .background(request.background())
