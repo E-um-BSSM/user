@@ -11,11 +11,10 @@ import eum.user.domain.repository.UserRepository;
 import eum.user.global.exception.BadRequestException;
 import eum.user.global.exception.NotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -26,13 +25,13 @@ public class BadgeService {
     private final UserRepository userRepository;
 
     @Transactional(readOnly = true)
-    public List<BadgeResponse> listBadges(String userId) {
-        return userBadgeRepository.findByIdUserId(userId).stream()
+    public Page<BadgeResponse> listBadges(String userId, Pageable pageable) {
+        return userBadgeRepository.findByIdUserId(userId, pageable)
                 .map(ub -> new BadgeResponse(
                         ub.getBadge().getName(),
                         ub.getBadge().getDescription(),
                         ub.getEarnedAt()
-                )).collect(Collectors.toList());
+                ));
     }
 
     @Transactional
