@@ -8,10 +8,12 @@ import eum.user.domain.repository.ProfileRepository;
 import eum.user.domain.repository.UserRepository;
 import eum.user.global.exception.NotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -38,29 +40,33 @@ public class ProfileService {
         Profile profile = profileRepository.findById(currentUserId)
                 .orElse(Profile.builder()
                         .userId(user.getUserId())
-                        .color(request.color())
-                        .border(request.border())
-                        .background(request.background())
+                        .imgUrl(request.imgUrl())
                         .build());
 
-        profile.update(request.color(), request.border(), request.background());
+        profile.update(request.imgUrl());
         Profile saved = profileRepository.save(profile);
         return toResponse(user.getUsername(), saved);
     }
 
     @Transactional(readOnly = true)
-    public List<ProfileResponse> listProfiles(String username) {
-        // 명세에 맞춰 username 기반 조회. 여기서는 단일 사용자만 반환.
-        ProfileResponse profile = getProfile(username);
-        return List.of(profile);
+    public Page<ProfileResponse> listProfiles(Pageable pageable) {
+        Page<Profile> profiles = profileRepository.findAll(pageable);
+        Map<String, User> usersById = userRepository.findAllById(
+                profiles.stream().map(Profile::getUserId).toList()
+        ).stream().collect(Collectors.toMap(User::getUserId, user -> user));
+        return profiles.map(profile -> {
+            User user = usersById.get(profile.getUserId());
+            if (user == null) {
+                throw new NotFoundException("User not found");
+            }
+            return toResponse(user.getUsername(), profile);
+        });
     }
 
     private ProfileResponse toResponse(String username, Profile profile) {
         return new ProfileResponse(
                 username,
-                profile.getColor(),
-                profile.getBorder(),
-                profile.getBackground(),
+                profile.getImgUrl(),
                 profile.getCreatedAt(),
                 profile.getUpdatedAt()
         );
