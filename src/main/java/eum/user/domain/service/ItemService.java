@@ -13,11 +13,12 @@ import eum.user.domain.repository.UserRepository;
 import eum.user.global.exception.BadRequestException;
 import eum.user.global.exception.NotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -30,13 +31,13 @@ public class ItemService {
     private final UserRepository userRepository;
 
     @Transactional(readOnly = true)
-    public List<ItemSearchResponse> listItems(String userId) {
-        return userItemRepository.findByIdUserId(userId).stream()
+    public Page<ItemSearchResponse> listItems(String userId, Pageable pageable) {
+        return userItemRepository.findByIdUserId(userId, pageable)
                 .map(ui -> new ItemSearchResponse(
                         ui.getItem().getId(),
                         ui.getIsEquipped(),
                         ui.getObtainedAt()
-                )).collect(Collectors.toList());
+                ));
     }
 
     @Transactional

@@ -80,8 +80,8 @@ public class UserController {
     }
 
     @GetMapping("/items")
-    public ResponseEntity<ApiResponse<List<ItemSearchResponse>>> items(Authentication auth) {
-        return ResponseEntity.ok(ApiResponse.ok(itemService.listItems(auth.getName())));
+    public ResponseEntity<ApiResponse<Page<ItemSearchResponse>>> items(Authentication auth, Pageable pageable) {
+        return ResponseEntity.ok(ApiResponse.ok(itemService.listItems(auth.getName(), pageable)));
     }
 
     @PostMapping("/items/{itemId}")
