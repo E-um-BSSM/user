@@ -38,8 +38,8 @@ public class UserController {
     private final TransactionService transactionService;
 
     @GetMapping("/users/badges")
-    public ResponseEntity<ApiResponse<List<BadgeResponse>>> badges(Authentication auth) {
-        return ResponseEntity.ok(ApiResponse.ok(badgeService.listBadges(auth.getName())));
+    public ResponseEntity<ApiResponse<Page<BadgeResponse>>> badges(Authentication auth, Pageable pageable) {
+        return ResponseEntity.ok(ApiResponse.ok(badgeService.listBadges(auth.getName(), pageable)));
     }
 
     @PostMapping("/users/badges/{badgeId}")
