@@ -13,6 +13,8 @@ import eum.user.domain.service.ProfileService;
 import eum.user.domain.service.TransactionService;
 import eum.user.global.dto.ApiResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -72,9 +74,9 @@ public class UserController {
         return ResponseEntity.ok(ApiResponse.ok(profileService.updateProfile(auth.getName(), request)));
     }
 
-    @GetMapping("/profiles/{username}/list")
-    public ResponseEntity<ApiResponse<List<ProfileResponse>>> profileList(@PathVariable("username") String username) {
-        return ResponseEntity.ok(ApiResponse.ok(profileService.listProfiles(username)));
+    @GetMapping("/profiles/list")
+    public ResponseEntity<ApiResponse<Page<ProfileResponse>>> profileList(Pageable pageable) {
+        return ResponseEntity.ok(ApiResponse.ok(profileService.listProfiles(pageable)));
     }
 
     @GetMapping("/items")
