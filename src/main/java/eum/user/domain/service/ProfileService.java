@@ -38,12 +38,10 @@ public class ProfileService {
         Profile profile = profileRepository.findById(currentUserId)
                 .orElse(Profile.builder()
                         .userId(user.getUserId())
-                        .color(request.color())
-                        .border(request.border())
-                        .background(request.background())
+                        .imgUrl(request.imgUrl())
                         .build());
 
-        profile.update(request.color(), request.border(), request.background());
+        profile.update(request.imgUrl());
         Profile saved = profileRepository.save(profile);
         return toResponse(user.getUsername(), saved);
     }
@@ -58,9 +56,7 @@ public class ProfileService {
     private ProfileResponse toResponse(String username, Profile profile) {
         return new ProfileResponse(
                 username,
-                profile.getColor(),
-                profile.getBorder(),
-                profile.getBackground(),
+                profile.getImgUrl(),
                 profile.getCreatedAt(),
                 profile.getUpdatedAt()
         );

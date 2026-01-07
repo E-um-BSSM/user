@@ -28,17 +28,8 @@ public class Profile {
     @Column(name = "user_id")
     private String userId;
 
-    @Column(nullable = false)
-    private String img;
-
-    @Column(nullable = false)
-    private String color;
-
-    @Column(nullable = false)
-    private String border;
-
-    @Column(nullable = false)
-    private String background;
+    @Column(name = "img_url", nullable = false)
+    private String imgUrl;
 
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
@@ -48,9 +39,7 @@ public class Profile {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    public void update(String color, String border, String background) {
-        this.color = color;
-        this.border = border;
-        this.background = background;
+    public void update(String imgUrl) {
+        this.imgUrl = imgUrl;
     }
 }
