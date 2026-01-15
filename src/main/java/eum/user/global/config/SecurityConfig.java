@@ -32,10 +32,10 @@ public class SecurityConfig {
         http.csrf(csrf -> csrf.disable())
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/**").permitAll()
-                        .anyRequest().authenticated()
-                )
-                .addFilterBefore(new UserAuthenticationFilter(jwtUtil, tokenRepository), UsernamePasswordAuthenticationFilter.class);
+                        .requestMatchers("/", "/auth/**").permitAll()
+                        .anyRequest().authenticated())
+                .addFilterBefore(new UserAuthenticationFilter(jwtUtil, tokenRepository),
+                        UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
 }
