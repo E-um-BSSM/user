@@ -63,9 +63,9 @@ public class AuthService {
             String token = bsmOauth.getToken(authCode);
             BsmUserResource resource = bsmOauth.getResource(token);
 
-            String bsmId = String.valueOf(resource.getUser().getCode());
-            String email = resource.getUser().getEmail();
-            String nickname = resource.getUser().getNickname();
+            String bsmId = String.valueOf(resource.getUserCode());
+            String email = resource.getEmail();
+            String nickname = resource.getNickname();
 
             return syncBsmUser(new BsmUserSyncRequest(bsmId, email, nickname));
 
