@@ -32,15 +32,16 @@ public class User {
 
     @Builder.Default
     @Column(nullable = false, columnDefinition = "integer default 1000")
-    private Long strength = (Long)1000L; // 내공
+    private Long strength = (Long) 1000L; // 내공
 
     @Builder.Default
     @Column(nullable = false, columnDefinition = "integer default 0")
-    private Long currency = (Long)0L; // 계정 재산
+    private Long currency = (Long) 0L; // 계정 재산
 
     @Column(name = "equipped_badge")
     private String equippedBadge; // 장착중인 뱃지
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false, name = "system_role")
     private SystemRole role; // 시스템의 계정 역할
 
