@@ -1,21 +1,32 @@
 package eum.user.domain.dto.reponse;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import eum.user.domain.entity.User;
-import eum.user.global.constclass.SystemRole;
 
 import java.time.LocalDateTime;
 
 public record SignUpResponse(
         String username,
         String email,
-        String equippedBadge,
-        SystemRole role,
+        String phone,
+        @JsonProperty("system_role") String systemRole,
+        @JsonProperty("auth_provider") String authProvider,
         Long strength,
+        @JsonProperty("created_at") LocalDateTime createdAt,
         Long currency,
-        LocalDateTime createdAt,
-        LocalDateTime dailyCompensationAt
-) {
+        @JsonProperty("daily_compensation_at") LocalDateTime dailyCompensationAt,
+        @JsonProperty("equipped_badge") String equippedBadge) {
     public static SignUpResponse from(User user) {
-        return new SignUpResponse(user.getUsername(), user.getEmail(), user.getEquippedBadge(), user.getRole(), user.getStrength(), user.getCurrency(), user.getCreatedAt(), user.getDailyCompensationAt());
+        return new SignUpResponse(
+                user.getUsername(),
+                user.getEmail(),
+                user.getPhone(),
+                user.getRole() != null ? user.getRole().name().toLowerCase() : null,
+                user.getAuthProvider(),
+                user.getStrength(),
+                user.getCreatedAt(),
+                user.getCurrency(),
+                user.getDailyCompensationAt(),
+                user.getEquippedBadge());
     }
 }

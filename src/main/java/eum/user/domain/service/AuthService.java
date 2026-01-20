@@ -51,6 +51,8 @@ public class AuthService {
                 .username(request.username())
                 .email(request.email())
                 .password(passwordEncoder.encode(request.password()))
+                .phone(request.phone())
+                .authProvider(request.authProvider())
                 .role(SystemRole.STUDENT)
                 .build();
         User saved = userRepository.save(user);
@@ -94,6 +96,7 @@ public class AuthService {
                             .email(request.email())
                             .username(uniqueUsername)
                             .password(passwordEncoder.encode("BSM_OAUTH_USER_" + UUID.randomUUID()))
+                            .authProvider("bsm")
                             .role(SystemRole.STUDENT)
                             .build();
                 });
@@ -147,15 +150,7 @@ public class AuthService {
         String expiresIn = LocalDateTime.ofInstant(expirationDate.toInstant(), ZoneId.systemDefault())
                 .format(DateTimeFormatter.ISO_DATE_TIME);
 
-        return new SignInResponse(
-                user.getUsername(),
-                user.getEquippedBadge(),
-                user.getRole(),
-                accessToken,
-                refreshToken,
-                expiresIn,
-                user.getCurrency(),
-                user.getDailyCompensationAt());
+        return SignInResponse.from(user, accessToken, refreshToken, expiresIn);
     }
 
     public RefreshResponse refresh(RefreshRequest request) {

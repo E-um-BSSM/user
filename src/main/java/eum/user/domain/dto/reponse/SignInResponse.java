@@ -1,21 +1,32 @@
 package eum.user.domain.dto.reponse;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import eum.user.domain.entity.User;
-import eum.user.global.constclass.SystemRole;
 
 import java.time.LocalDateTime;
 
-public record SignInResponse (
+public record SignInResponse(
         String username,
-        String equippedBadge,
-        SystemRole role,
-        String accessToken,
-        String refreshToken,
-        String expiresIn,
+        @JsonProperty("system_role") String systemRole,
+        @JsonProperty("access_token") String accessToken,
+        @JsonProperty("refresh_token") String refreshToken,
+        @JsonProperty("expires_in") String expiresIn,
         Long currency,
-        LocalDateTime dailyCompensationAt
-) {
-    public static SignInResponse from(User user) {
-        return new SignInResponse(user.getUsername(), user.getEquippedBadge(), user.getRole(), "", "", "", user.getCurrency(), user.getDailyCompensationAt());
+        @JsonProperty("daily_compensation_at") LocalDateTime dailyCompensationAt,
+        @JsonProperty("equipped_badge") String equippedBadge,
+        @JsonProperty("auth_provider") String authProvider,
+        String phone) {
+    public static SignInResponse from(User user, String accessToken, String refreshToken, String expiresIn) {
+        return new SignInResponse(
+                user.getUsername(),
+                user.getRole() != null ? user.getRole().name().toLowerCase() : null,
+                accessToken,
+                refreshToken,
+                expiresIn,
+                user.getCurrency(),
+                user.getDailyCompensationAt(),
+                user.getEquippedBadge(),
+                user.getAuthProvider(),
+                user.getPhone());
     }
 }

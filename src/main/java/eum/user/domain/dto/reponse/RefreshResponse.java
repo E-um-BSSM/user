@@ -1,8 +1,8 @@
 package eum.user.domain.dto.reponse;
 
-public record RefreshResponse(
-        String accessToken,
-        String expiresIn
-) {
+import com.fasterxml.jackson.annotation.JsonProperty;
 
+public record RefreshResponse(
+                @JsonProperty("access_token") String accessToken,
+                @JsonProperty("expires_in") String expiresIn) {
 }
