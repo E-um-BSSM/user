@@ -1,6 +1,7 @@
 package eum.user.domain.dto.request;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 public record SignOutRequest(
-        String refreshToken
-) {
+                @JsonProperty("refresh_token") String refreshToken) {
 }

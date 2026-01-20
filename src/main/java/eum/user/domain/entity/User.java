@@ -33,13 +33,19 @@ public class User {
     @Column(nullable = false)
     private String password; // 비밀번호 (보안!)
 
-    @Builder.Default
-    @Column(nullable = false, columnDefinition = "integer default 1000")
-    private Long strength = (Long) 1000L; // 내공
+    @Column
+    private String phone; // 전화번호
+
+    @Column(name = "auth_provider")
+    private String authProvider; // 인증 제공자
 
     @Builder.Default
-    @Column(nullable = false, columnDefinition = "integer default 0")
-    private Long currency = (Long) 0L; // 계정 재산
+    @Column(nullable = false, columnDefinition = "bigint default 1000")
+    private Long strength = 1000L; // 내공
+
+    @Builder.Default
+    @Column(nullable = false, columnDefinition = "bigint default 0")
+    private Long currency = 0L; // 계정 재산
 
     @Column(name = "equipped_badge")
     private String equippedBadge; // 장착중인 뱃지
