@@ -10,6 +10,7 @@ import eum.user.global.constclass.SystemRole;
 import eum.user.global.exception.BadRequestException;
 import eum.user.global.exception.NotFoundException;
 import eum.user.global.util.JwtUtil;
+import io.jsonwebtoken.Claims;
 import leehj050211.bsmOauth.BsmOauth;
 import leehj050211.bsmOauth.dto.resource.BsmUserResource;
 import leehj050211.bsmOauth.exception.BsmOAuthCodeNotFoundException;
@@ -156,32 +157,34 @@ public class AuthService {
     public RefreshResponse refresh(RefreshRequest request) {
         String refreshToken = request.refreshToken();
 
-        if (!jwtUtil.validateToken(refreshToken)) {
-            throw new BadRequestException("Invalid refresh token");
+        Claims claims;
+        try {
+            claims = jwtUtil.parseClaims(refreshToken);
+        } catch (Exception e) {
+            throw new BadRequestException("Invalid or expired refresh token");
+        }
+
+        if (!"refresh".equals(claims.get("type", String.class))) {
+            throw new BadRequestException("Token is not a refresh token");
         }
 
         if (tokenRepository.isBlacklisted(refreshToken)) {
             throw new BadRequestException("Token has been revoked");
         }
 
-        if (!jwtUtil.isRefreshToken(refreshToken)) {
-            throw new BadRequestException("Token is not a refresh token");
+        String userId = claims.getSubject();
+        String storedToken = tokenRepository.getRefreshToken(userId);
+
+        if (storedToken == null || !storedToken.equals(refreshToken)) {
+            throw new BadRequestException("Refresh token is invalid or has been replaced");
         }
 
-        String userId = jwtUtil.getUserIdFromToken(refreshToken);
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User not found"));
 
-        String storedToken = tokenRepository.getRefreshToken(userId);
-        if (storedToken == null || !storedToken.equals(refreshToken)) {
-            throw new BadRequestException("Refresh token does not match or has been revoked");
-        }
-
         String newAccessToken = jwtUtil.generateAccessToken(user.getUserId(), user.getEmail());
-
         Date expirationDate = jwtUtil.getExpirationDateFromToken(newAccessToken);
-        String expiresIn = LocalDateTime.ofInstant(expirationDate.toInstant(), ZoneId.systemDefault())
-                .format(DateTimeFormatter.ISO_DATE_TIME);
+        String expiresIn = java.time.format.DateTimeFormatter.ISO_INSTANT.format(expirationDate.toInstant());
 
         return new RefreshResponse(newAccessToken, expiresIn);
     }
@@ -189,10 +192,13 @@ public class AuthService {
     public SignOutResponse signOut(SignOutRequest request) {
         String refreshToken = request.refreshToken();
 
-        if (jwtUtil.validateToken(refreshToken)) {
-            String userId = jwtUtil.getUserIdFromToken(refreshToken);
+        try {
+            Claims claims = jwtUtil.parseClaims(refreshToken);
+            String userId = claims.getSubject();
             tokenRepository.deleteRefreshToken(userId);
             tokenRepository.blacklistToken(refreshToken, jwtProperties.getRefreshExpiration());
+        } catch (Exception e) {
+            // Ignore if token is already invalid/expired
         }
 
         return new SignOutResponse("Signed out successfully");

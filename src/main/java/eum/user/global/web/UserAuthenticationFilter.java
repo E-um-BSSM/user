@@ -27,28 +27,31 @@ public class UserAuthenticationFilter extends OncePerRequestFilter {
     private final TokenRepository tokenRepository;
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+            throws ServletException, IOException {
         String token = resolveToken(request);
 
         if (token != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            // 블랙리스트 확인
-            if (!tokenRepository.isBlacklisted(token)) {
-                // JWT 토큰 검증
-                if (jwtUtil.validateToken(token) && jwtUtil.isAccessToken(token)) {
-                    String userId = jwtUtil.getUserIdFromToken(token);
+            try {
+                // JWT 토큰 검증 및 파싱 (한 번만 수행)
+                io.jsonwebtoken.Claims claims = jwtUtil.parseClaims(token);
+
+                // 블랙리스트 확인
+                if (!tokenRepository.isBlacklisted(token) && "access".equals(claims.get("type", String.class))) {
+                    String userId = claims.getSubject();
 
                     if (userId != null && !userId.isBlank()) {
                         Authentication auth = new UsernamePasswordAuthenticationToken(
                                 userId,
                                 null,
-                                List.of(new SimpleGrantedAuthority("ROLE_USER"))
-                        );
+                                List.of(new SimpleGrantedAuthority("ROLE_USER")));
                         ((UsernamePasswordAuthenticationToken) auth).setDetails(
-                                new WebAuthenticationDetailsSource().buildDetails(request)
-                        );
+                                new WebAuthenticationDetailsSource().buildDetails(request));
                         SecurityContextHolder.getContext().setAuthentication(auth);
                     }
                 }
+            } catch (Exception e) {
+                // 유효하지 않은 토큰 혹은 만료된 토큰
             }
         }
 
