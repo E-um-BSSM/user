@@ -3,6 +3,7 @@ package eum.user.domain.controller;
 import eum.user.domain.dto.reponse.*;
 import eum.user.domain.dto.request.*;
 import eum.user.domain.service.AuthService;
+import eum.user.global.config.BsmOauthConfig;
 import eum.user.global.dto.ApiResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
 
     private final AuthService authService;
+    private final BsmOauthConfig bsmOauthConfig;
 
     @PostMapping("/signup")
     public ResponseEntity<ApiResponse<SignUpResponse>> signUp(@RequestBody SignUpRequest request) {
@@ -34,6 +36,17 @@ public class AuthController {
     @PostMapping("/refresh")
     public ResponseEntity<ApiResponse<RefreshResponse>> refresh(@RequestBody RefreshRequest request) {
         return ResponseEntity.ok(ApiResponse.ok(authService.refresh(request)));
+    }
+
+    @GetMapping("/bsm/login")
+    public ResponseEntity<Void> bsmLoginRedirect() {
+        String url = String.format(
+                "https://auth.bssm.app/oauth?clientId=%s&redirectURI=%s",
+                bsmOauthConfig.getClientId(),
+                bsmOauthConfig.getRedirectUri());
+        return ResponseEntity.status(302)
+                .location(java.net.URI.create(url))
+                .build();
     }
 
     @GetMapping("/bsm")
