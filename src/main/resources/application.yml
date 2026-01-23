@@ -35,3 +35,8 @@ security:
   rate-limit:
     login-attempts: 10
     duration: 300000 # 5 minutes in milliseconds
+
+bsm:
+  auth:
+    client-id: ${BSM_AUTH_CLIENT_ID:8ed791a5}
+    client-secret: ${BSM_AUTH_CLIENT_SECRET:c09e296273383f5f1c0d735d6d52f966}
