@@ -14,6 +14,17 @@ public class BsmOauthConfig {
     @Value("${bsm.auth.client-secret}")
     private String clientSecret;
 
+    @Value("${bsm.auth.redirect-uri}")
+    private String redirectUri;
+
+    public String getClientId() {
+        return clientId;
+    }
+
+    public String getRedirectUri() {
+        return redirectUri;
+    }
+
     @Bean("bsmOauth")
     public BsmOauth bsmOauth() {
         return new BsmOauth(clientId, clientSecret);
