@@ -27,7 +27,7 @@ public class User {
     @Column(nullable = false)
     private String username; // 유저 별명
 
-    @Column(nullable = false)
+    @Column
     private String email; // 유저 이메일
 
     @Column(nullable = false)
