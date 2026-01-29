@@ -7,7 +7,6 @@ COPY common-build/gradlew .
 COPY common-build/gradle gradle
 COPY build.gradle ./
 COPY settings.gradle ./
-COPY common-build/ common-build/
 
 # 라이브러리 미리 다운로드 (Source 코드가 없어도 의존성만 미리 해결)
 RUN chmod +x gradlew
