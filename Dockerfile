@@ -3,8 +3,8 @@ FROM eclipse-temurin:21-jdk-jammy AS build
 WORKDIR /workspace/app
 
 # Gradle Wrapper 및 공통 설정 먼저 복사
-COPY common-build/gradlew .
-COPY common-build/gradle gradle
+COPY gradlew .
+COPY gradle gradle
 COPY build.gradle ./
 COPY settings.gradle ./
 
