@@ -1,13 +1,14 @@
-package eum.user.domain.past.service;
+package eum.user.domain.service;
 
-import eum.user.domain.past.dto.response.BadgeResponse;
-import eum.user.domain.past.entity.Badge;
-import eum.user.domain.profile.entity.User;
-import eum.user.domain.past.entity.UserBadge;
-import eum.user.domain.past.entity.UserBadgeId;
-import eum.user.domain.past.repository.BadgeRepository;
-import eum.user.domain.past.repository.UserBadgeRepository;
-import eum.user.domain.profile.application.repository.UserRepository;
+import eum.user.domain.dto.reponse.BadgeResponse;
+import eum.user.domain.entity.Badge;
+import eum.user.domain.entity.User;
+import eum.user.domain.entity.UserBadge;
+import eum.user.domain.entity.UserBadgeId;
+import eum.user.domain.repository.BadgeRepository;
+import eum.user.domain.repository.UserBadgeRepository;
+import eum.user.domain.repository.UserRepository;
+import eum.user.global.config.SecurityUtil;
 import eum.user.global.exception.BadRequestException;
 import eum.user.global.exception.NotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -25,7 +26,8 @@ public class BadgeService {
     private final UserRepository userRepository;
 
     @Transactional(readOnly = true)
-    public Page<BadgeResponse> listBadges(String userId, Pageable pageable) {
+    public Page<BadgeResponse> listBadges(Pageable pageable) {
+        String userId = SecurityUtil.getCurrentUserId();
         return userBadgeRepository.findByIdUserId(userId, pageable)
                 .map(ub -> new BadgeResponse(
                         ub.getBadge().getName(),
@@ -35,7 +37,8 @@ public class BadgeService {
     }
 
     @Transactional
-    public void registerBadge(String userId, Long badgeId) {
+    public void registerBadge(Long badgeId) {
+        String userId = SecurityUtil.getCurrentUserId();
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User not found"));
         Badge badge = badgeRepository.findById(badgeId)
@@ -57,7 +60,8 @@ public class BadgeService {
     }
 
     @Transactional
-    public void equipBadge(String userId, Long badgeId) {
+    public void equipBadge(Long badgeId) {
+        String userId = SecurityUtil.getCurrentUserId();
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User not found"));
         UserBadgeId id = UserBadgeId.builder()
@@ -72,7 +76,8 @@ public class BadgeService {
     }
 
     @Transactional
-    public void releaseBadge(String userId, Long badgeId) {
+    public void releaseBadge(Long badgeId) {
+        String userId = SecurityUtil.getCurrentUserId();
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User not found"));
         user.changeEquippedBadge(null);

@@ -1,10 +1,11 @@
-package eum.user.domain.past.service;
+package eum.user.domain.service;
 
-import eum.user.domain.past.dto.request.TransferRequest;
-import eum.user.domain.past.entity.Transaction;
-import eum.user.domain.profile.entity.User;
-import eum.user.domain.past.repository.TransactionRepository;
-import eum.user.domain.profile.application.repository.UserRepository;
+import eum.user.domain.dto.request.TransferRequest;
+import eum.user.domain.entity.Transaction;
+import eum.user.domain.entity.User;
+import eum.user.domain.repository.TransactionRepository;
+import eum.user.domain.repository.UserRepository;
+import eum.user.global.config.SecurityUtil;
 import eum.user.global.exception.BadRequestException;
 import eum.user.global.exception.NotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -21,7 +22,8 @@ public class TransactionService {
     private final TransactionRepository transactionRepository;
 
     @Transactional
-    public void transfer(String senderId, TransferRequest request) {
+    public void transfer(TransferRequest request) {
+        String senderId = SecurityUtil.getCurrentUserId();
         User sender = userRepository.findById(senderId)
                 .orElseThrow(() -> new NotFoundException("Sender not found"));
         User receiver = userRepository.findById(request.receiverId())
@@ -48,7 +50,8 @@ public class TransactionService {
     }
 
     @Transactional
-    public void giveDaily(String userId) {
+    public void giveDaily() {
+        String userId = SecurityUtil.getCurrentUserId();
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User not found"));
         if (user.getDailyCompensationAt() != null

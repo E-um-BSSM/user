@@ -1,15 +1,16 @@
-package eum.user.domain.past.service;
+package eum.user.domain.service;
 
-import eum.user.domain.past.dto.response.ItemSearchResponse;
-import eum.user.domain.past.dto.response.RandomBoxResponse;
-import eum.user.domain.past.dto.request.ItemEquipmentRequest;
-import eum.user.domain.past.entity.Item;
-import eum.user.domain.profile.entity.User;
-import eum.user.domain.past.entity.UserItem;
-import eum.user.domain.past.entity.UserItemId;
-import eum.user.domain.past.repository.ItemRepository;
-import eum.user.domain.past.repository.UserItemRepository;
-import eum.user.domain.profile.application.repository.UserRepository;
+import eum.user.domain.dto.reponse.ItemSearchResponse;
+import eum.user.domain.dto.reponse.RandomBoxResponse;
+import eum.user.domain.dto.request.ItemEquipmentRequest;
+import eum.user.domain.entity.Item;
+import eum.user.domain.entity.User;
+import eum.user.domain.entity.UserItem;
+import eum.user.domain.entity.UserItemId;
+import eum.user.domain.repository.ItemRepository;
+import eum.user.domain.repository.UserItemRepository;
+import eum.user.domain.repository.UserRepository;
+import eum.user.global.config.SecurityUtil;
 import eum.user.global.exception.BadRequestException;
 import eum.user.global.exception.NotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +20,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -29,7 +32,8 @@ public class ItemService {
     private final UserRepository userRepository;
 
     @Transactional(readOnly = true)
-    public Page<ItemSearchResponse> listItems(String userId, Pageable pageable) {
+    public Page<ItemSearchResponse> listItems(Pageable pageable) {
+        String userId = SecurityUtil.getCurrentUserId();
         return userItemRepository.findByIdUserId(userId, pageable)
                 .map(ui -> new ItemSearchResponse(
                         ui.getItem().getId(),
@@ -39,7 +43,8 @@ public class ItemService {
     }
 
     @Transactional
-    public void equipItem(String userId, Long itemId, ItemEquipmentRequest request) {
+    public void equipItem(Long itemId, ItemEquipmentRequest request) {
+        String userId = SecurityUtil.getCurrentUserId();
         UserItemId id = UserItemId.builder()
                 .userId(userId)
                 .itemId(itemId)
@@ -50,7 +55,8 @@ public class ItemService {
     }
 
     @Transactional
-    public RandomBoxResponse openRandomBox(String userId, Long boxId) {
+    public RandomBoxResponse openRandomBox(Long boxId) {
+        String userId = SecurityUtil.getCurrentUserId();
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User not found"));
         // 임시 구현: 임의 아이템 지급

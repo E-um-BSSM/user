@@ -1,22 +1,22 @@
-package eum.user.domain.past.controller;
+package eum.user.domain.controller;
 
-import eum.user.domain.past.dto.request.ItemEquipmentRequest;
-import eum.user.domain.profile.application.dto.request.ProfileRequest;
-import eum.user.domain.past.dto.request.TransferRequest;
-import eum.user.domain.past.dto.response.*;
-import eum.user.domain.past.service.BadgeService;
-import eum.user.domain.past.service.ItemService;
-import eum.user.domain.past.service.ProfileService;
-import eum.user.domain.past.service.TransactionService;
-import eum.user.domain.profile.application.dto.response.ProfileListResponse;
-import eum.user.domain.profile.application.dto.response.ProfileResponse;
+import eum.user.domain.dto.reponse.BadgeResponse;
+import eum.user.domain.dto.reponse.ItemSearchResponse;
+import eum.user.domain.dto.reponse.ProfileResponse;
+import eum.user.domain.dto.reponse.RandomBoxResponse;
+import eum.user.domain.dto.request.ItemEquipmentRequest;
+import eum.user.domain.dto.request.ProfileRequest;
+import eum.user.domain.dto.request.TransferRequest;
+import eum.user.domain.service.BadgeService;
+import eum.user.domain.service.ItemService;
+import eum.user.domain.service.ProfileService;
+import eum.user.domain.service.TransactionService;
 import eum.user.global.dto.ApiResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -24,6 +24,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @RestController
 @RequestMapping
@@ -36,28 +38,33 @@ public class UserController {
     private final TransactionService transactionService;
 
     @GetMapping("/users/badges")
-    public ResponseEntity<ApiResponse<Page<BadgeResponse>>> badges(Authentication auth, Pageable pageable) {
-        return ResponseEntity.ok(ApiResponse.ok(badgeService.listBadges(auth.getName(), pageable)));
+    public ResponseEntity<ApiResponse<Page<BadgeResponse>>> badges(
+            Pageable pageable
+    ) {
+        return ResponseEntity.ok(ApiResponse.ok(badgeService.listBadges(pageable)));
     }
 
     @PostMapping("/users/badges/{badgeId}")
-    public ResponseEntity<ApiResponse<Void>> registerBadge(Authentication auth,
-                                                           @PathVariable("badgeId") Long badgeId) {
-        badgeService.registerBadge(auth.getName(), badgeId);
+    public ResponseEntity<ApiResponse<Void>> registerBadge(
+            @PathVariable Long badgeId
+    ) {
+        badgeService.registerBadge(badgeId);
         return ResponseEntity.ok(ApiResponse.ok(null));
     }
 
     @PostMapping("/users/badges/{badgeId}/equip")
-    public ResponseEntity<ApiResponse<Void>> equipBadge(Authentication auth,
-                                                        @PathVariable("badgeId") Long badgeId) {
-        badgeService.equipBadge(auth.getName(), badgeId);
+    public ResponseEntity<ApiResponse<Void>> equipBadge(
+            @PathVariable Long badgeId
+    ) {
+        badgeService.equipBadge(badgeId);
         return ResponseEntity.ok(ApiResponse.ok(null));
     }
 
     @PostMapping("/users/badges/{badgeId}/release")
-    public ResponseEntity<ApiResponse<Void>> releaseBadge(Authentication auth,
-                                                          @PathVariable("badgeId") Long badgeId) {
-        badgeService.releaseBadge(auth.getName(), badgeId);
+    public ResponseEntity<ApiResponse<Void>> releaseBadge(
+            @PathVariable Long badgeId
+    ) {
+        badgeService.releaseBadge(badgeId);
         return ResponseEntity.ok(ApiResponse.ok(null));
     }
 
@@ -65,55 +72,56 @@ public class UserController {
     public ResponseEntity<ApiResponse<ProfileResponse>> profile(
             @PathVariable String username
     ) {
-        ProfileResponse response = profileService.getProfile(username);
-        return ResponseEntity.ok(ApiResponse.ok(response));
+        return ResponseEntity.ok(ApiResponse.ok(profileService.getProfile(username)));
     }
 
     @PatchMapping("/profiles")
-    public ResponseEntity<Void> updateProfile(
+    public ResponseEntity<ApiResponse<ProfileResponse>> updateProfile(
             @RequestBody ProfileRequest request
     ) {
-        String userId = (String)  SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-
-        profileService.updateProfile(userId, request);
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.ok(ApiResponse.ok(profileService.updateProfile(request)));
     }
 
     @GetMapping("/profiles/list")
-    public ResponseEntity<ApiResponse<ProfileListResponse>> profileList() {
-        ProfileListResponse response = profileService.getProfileList();
-        return ResponseEntity.ok(ApiResponse.ok(response));
+    public ResponseEntity<ApiResponse<Page<ProfileResponse>>> profileList(
+            Pageable pageable
+    ) {
+        return ResponseEntity.ok(ApiResponse.ok(profileService.listProfiles(pageable)));
     }
 
     @GetMapping("/items")
-    public ResponseEntity<ApiResponse<Page<ItemSearchResponse>>> items(Authentication auth, Pageable pageable) {
-        return ResponseEntity.ok(ApiResponse.ok(itemService.listItems(auth.getName(), pageable)));
+    public ResponseEntity<ApiResponse<Page<ItemSearchResponse>>> items(
+            Pageable pageable
+    ) {
+        return ResponseEntity.ok(ApiResponse.ok(itemService.listItems(pageable)));
     }
 
     @PostMapping("/items/{itemId}")
-    public ResponseEntity<ApiResponse<Void>> equipItem(Authentication auth,
-                                                      @PathVariable("itemId") Long itemId,
-                                                      @RequestBody ItemEquipmentRequest request) {
-        itemService.equipItem(auth.getName(), itemId, request);
+    public ResponseEntity<ApiResponse<Void>> equipItem(
+            @PathVariable Long itemId, @RequestBody ItemEquipmentRequest request
+    ) {
+        itemService.equipItem(itemId, request);
         return ResponseEntity.ok(ApiResponse.ok(null));
     }
 
     @PostMapping("/items/randomboxs/{boxId}")
-    public ResponseEntity<ApiResponse<RandomBoxResponse>> openRandomBox(Authentication auth,
-                                                                        @PathVariable("boxId") Long boxId) {
-        return ResponseEntity.ok(ApiResponse.ok(itemService.openRandomBox(auth.getName(), boxId)));
+    public ResponseEntity<ApiResponse<RandomBoxResponse>> openRandomBox(
+            @PathVariable Long boxId
+    ) {
+        return ResponseEntity.ok(ApiResponse.ok(itemService.openRandomBox(boxId)));
     }
 
     @PostMapping("/transactions/transfer")
-    public ResponseEntity<ApiResponse<Void>> transfer(Authentication auth,
-                                                      @RequestBody TransferRequest request) {
-        transactionService.transfer(auth.getName(), request);
+    public ResponseEntity<ApiResponse<Void>> transfer(
+            @RequestBody TransferRequest request
+    ) {
+        transactionService.transfer(request);
         return ResponseEntity.ok(ApiResponse.ok(null));
     }
 
     @PostMapping("/transaction/daily")
-    public ResponseEntity<ApiResponse<Void>> daily(Authentication auth) {
-        transactionService.giveDaily(auth.getName());
+    public ResponseEntity<ApiResponse<Void>> daily() {
+        transactionService.giveDaily();
         return ResponseEntity.ok(ApiResponse.ok(null));
     }
 }
