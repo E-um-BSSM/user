@@ -1,7 +1,7 @@
 package eum.user.domain.controller;
 
-import eum.user.domain.dto.reponse.*;
 import eum.user.domain.dto.request.*;
+import eum.user.domain.dto.response.*;
 import eum.user.domain.service.AuthService;
 import eum.user.global.config.BsmOauthConfig;
 import eum.user.global.dto.ApiResponse;
@@ -56,7 +56,7 @@ public class AuthController {
 
     @PostMapping("/withdraw")
     public ResponseEntity<ApiResponse<WithdrawResponse>> withdraw(Authentication auth,
-            @RequestBody SignOutRequest request) {
+                                                                  @RequestBody SignOutRequest request) {
         return ResponseEntity.ok(ApiResponse.ok(authService.withdraw(auth.getName(), request)));
     }
 

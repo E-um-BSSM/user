@@ -1,4 +1,4 @@
-package eum.user.domain.dto.reponse;
+package eum.user.domain.dto.response;
 
 public record RandomBoxResponse(
         Long boxId,

@@ -1,9 +1,6 @@
 package eum.user.domain.controller;
 
-import eum.user.domain.dto.reponse.BadgeResponse;
-import eum.user.domain.dto.reponse.ItemSearchResponse;
-import eum.user.domain.dto.reponse.ProfileResponse;
-import eum.user.domain.dto.reponse.RandomBoxResponse;
+import eum.user.domain.dto.response.*;
 import eum.user.domain.dto.request.ItemEquipmentRequest;
 import eum.user.domain.dto.request.ProfileRequest;
 import eum.user.domain.dto.request.TransferRequest;
@@ -17,6 +14,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -64,19 +62,27 @@ public class UserController {
     }
 
     @GetMapping("/profiles/{username}")
-    public ResponseEntity<ApiResponse<ProfileResponse>> profile(@PathVariable("username") String username) {
-        return ResponseEntity.ok(ApiResponse.ok(profileService.getProfile(username)));
+    public ResponseEntity<ApiResponse<ProfileResponse>> profile(
+            @PathVariable String username
+    ) {
+        ProfileResponse response = profileService.getProfile(username);
+        return ResponseEntity.ok(ApiResponse.ok(response));
     }
 
     @PatchMapping("/profiles")
-    public ResponseEntity<ApiResponse<ProfileResponse>> updateProfile(Authentication auth,
-                                                                      @RequestBody ProfileRequest request) {
-        return ResponseEntity.ok(ApiResponse.ok(profileService.updateProfile(auth.getName(), request)));
+    public ResponseEntity<Void> updateProfile(
+            @RequestBody ProfileRequest request
+    ) {
+        String userId = (String)  SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        profileService.updateProfile(userId, request);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/profiles/list")
-    public ResponseEntity<ApiResponse<Page<ProfileResponse>>> profileList(Pageable pageable) {
-        return ResponseEntity.ok(ApiResponse.ok(profileService.listProfiles(pageable)));
+    public ResponseEntity<ApiResponse<ProfileListResponse>> profileList() {
+        ProfileListResponse response = profileService.getProfileList();
+        return ResponseEntity.ok(ApiResponse.ok(response));
     }
 
     @GetMapping("/items")

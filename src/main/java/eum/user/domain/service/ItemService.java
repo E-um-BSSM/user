@@ -1,7 +1,7 @@
 package eum.user.domain.service;
 
-import eum.user.domain.dto.reponse.ItemSearchResponse;
-import eum.user.domain.dto.reponse.RandomBoxResponse;
+import eum.user.domain.dto.response.ItemSearchResponse;
+import eum.user.domain.dto.response.RandomBoxResponse;
 import eum.user.domain.dto.request.ItemEquipmentRequest;
 import eum.user.domain.entity.Item;
 import eum.user.domain.entity.User;
@@ -19,8 +19,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor

@@ -1,4 +1,4 @@
-package eum.user.domain.dto.reponse;
+package eum.user.domain.dto.response;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import eum.user.domain.entity.User;

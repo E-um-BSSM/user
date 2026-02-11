@@ -1,6 +1,6 @@
 package eum.user.domain.service;
 
-import eum.user.domain.dto.reponse.BadgeResponse;
+import eum.user.domain.dto.response.BadgeResponse;
 import eum.user.domain.entity.Badge;
 import eum.user.domain.entity.User;
 import eum.user.domain.entity.UserBadge;
