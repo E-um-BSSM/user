@@ -1,6 +1,6 @@
 package eum.user.global.web;
 
-import eum.user.domain.repository.TokenRepository;
+import eum.user.domain.past.repository.TokenRepository;
 import eum.user.global.util.JwtUtil;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

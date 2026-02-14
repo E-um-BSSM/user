@@ -1,6 +1,6 @@
 package eum.user.global.config;
 
-import eum.user.domain.repository.TokenRepository;
+import eum.user.domain.past.repository.TokenRepository;
 import eum.user.global.util.JwtUtil;
 import eum.user.global.web.UserAuthenticationFilter;
 import lombok.RequiredArgsConstructor;
