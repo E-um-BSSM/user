@@ -10,6 +10,14 @@ spring:
     username: ${SPRING_DATASOURCE_USERNAME:root}
     password: ${SPRING_DATASOURCE_PASSWORD:password}
     driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
   data:
     redis:
       host: ${REDIS_HOST:localhost}
@@ -27,3 +35,9 @@ security:
   rate-limit:
     login-attempts: 10
     duration: 300000 # 5 minutes in milliseconds
+
+bsm:
+  auth:
+    client-id: ${BSM_AUTH_CLIENT_ID:8ed791a5}
+    client-secret: ${BSM_AUTH_CLIENT_SECRET:c09e296273383f5f1c0d735d6d52f966}
+    redirect-uri: ${BSM_AUTH_REDIRECT_URI:https://gateway-232546968558.asia-northeast3.run.app/auth/bsm}

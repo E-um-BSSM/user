@@ -1,12 +1,11 @@
 package eum.user.domain.profile.application.usecase;
 
+import eum.user.domain.auth.application.repository.UserRepository;
+import eum.user.domain.auth.entity.User;
 import eum.user.domain.profile.application.exception.UserNotFoundException;
-import eum.user.domain.profile.entity.User;
-import eum.user.domain.profile.application.repository.UserRepository;
 import eum.user.domain.profile.application.dto.request.ProfileRequest;
 import eum.user.domain.profile.application.repository.ProfileRepository;
 import eum.user.domain.profile.entity.Profile;
-import eum.user.global.exception.NotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
