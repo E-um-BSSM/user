@@ -2,6 +2,7 @@ package eum.user.domain.auth.application.usecase;
 
 import eum.user.domain.auth.application.dto.request.BsmUserSyncRequest;
 import eum.user.domain.auth.application.dto.response.SignInResponse;
+import eum.user.domain.auth.application.repository.TokenRepository;
 import eum.user.domain.auth.application.repository.UserRepository;
 import eum.user.domain.auth.entity.User;
 import eum.user.global.config.JwtProperties;
@@ -28,9 +29,7 @@ public class BsmAuthService {
     private final BsmOauth bsmOauth;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-    private final JwtUtil jwtUtil;
     private final TokenRepository tokenRepository;
-    private final JwtProperties jwtProperties;
 
     @Transactional
     public SignInResponse bsmLogin(String authCode) {

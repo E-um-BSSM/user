@@ -1,8 +1,8 @@
 package eum.user.domain.profile.application.usecase;
 
+import eum.user.domain.auth.application.repository.UserRepository;
+import eum.user.domain.auth.entity.User;
 import eum.user.domain.profile.application.exception.UserNotFoundException;
-import eum.user.domain.profile.entity.User;
-import eum.user.domain.profile.application.repository.UserRepository;
 import eum.user.domain.profile.application.dto.response.ProfileListResponse;
 import eum.user.domain.profile.application.dto.response.ProfileResponse;
 import eum.user.domain.profile.application.repository.ProfileRepository;

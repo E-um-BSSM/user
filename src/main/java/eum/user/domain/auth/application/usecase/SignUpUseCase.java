@@ -4,6 +4,7 @@ import eum.user.domain.auth.application.dto.request.SignUpRequest;
 import eum.user.domain.auth.application.dto.response.SignUpResponse;
 import eum.user.domain.auth.application.repository.UserRepository;
 import eum.user.domain.auth.entity.User;
+import eum.user.global.exception.EmailAlreadyExistException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,6 +17,9 @@ public class SignUpUseCase {
 
     @Transactional
     public SignUpResponse signUp(SignUpRequest request) {
+        if (userRepository.findByEmail(request.email()).isPresent()) {
+            throw new EmailAlreadyExistException("Already Exist by this email: " + request.email());
+        }
         User user = request.toEntity();
 
         user = userRepository.save(user);

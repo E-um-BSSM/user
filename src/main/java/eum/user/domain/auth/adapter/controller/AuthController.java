@@ -27,28 +27,5 @@ public class AuthController {
         return ResponseEntity.ok(ApiResponse.ok(response));
     }
 
-    @GetMapping("/bsm/login")
-    public ResponseEntity<Void> bsmLoginRedirect() {
-        String url = String.format(
-                "https://auth.bssm.app/oauth?clientId=%s&redirectURI=%s",
-                bsmOauthConfig.getClientId(),
-                bsmOauthConfig.getRedirectUri());
-        return ResponseEntity.status(302)
-                .location(java.net.URI.create(url))
-                .build();
-    }
 
-    @GetMapping("/bsm")
-    public ResponseEntity<ApiResponse<SignInResponse>> bsmLogin(
-            @RequestParam("code") String authCode
-    ) {
-        return ResponseEntity.ok(ApiResponse.ok(authService.bsmLogin(authCode)));
-    }
-
-    @PostMapping("/sync/bsm")
-    public ResponseEntity<ApiResponse<SignInResponse>> syncBsm(
-            @RequestBody @Valid BsmUserSyncRequest request
-    ) {
-        return ResponseEntity.ok(ApiResponse.ok(authService.syncBsmUser(request)));
-    }
 }
