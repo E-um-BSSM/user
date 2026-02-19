@@ -23,37 +23,27 @@ import java.util.Date;
 public class SignInUseCase {
 
     private final UserRepository userRepository;
-    private final RateLimitService rateLimitService;
     private final AccountLockService accountLockService;
+    private final RateLimitService rateLimitService;
     private final JwtUtil jwtUtil;
     private final TokenRepository tokenRepository;
     private final JwtProperties jwtProperties;
 
+    // rate limit 초과 체크, account lock 체크, 카운터 증가는
+    // LoginSecurityFilter에서 처리된다.
     @Transactional(readOnly = true)
     public SignInResponse signIn(SignInRequest request) {
         String email = request.email();
-
-        if (rateLimitService.isRateLimited(email)) {
-            throw new BadRequestException("Too many login attempts. Please try again later.");
-        }
-
-        if (accountLockService.isAccountLocked(email)) {
-            throw new BadRequestException("Account is locked due to too many failed attempts. Please try again later. Remaining attempts: " + accountLockService.getRemainingAttempts(email));
-        }
-
-        rateLimitService.incrementLoginAttempt(email);
 
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new UserNotFoundException("User Not Found"));
 
         if (!user.getPassword().equals(request.password())) {
             accountLockService.recordFailedAttempt(email);
-            throw new BadRequestException("Invalid credentials. Remaining attempts: " + accountLockService.getRemainingAttempts(email));
+            throw new BadRequestException("Invalid credentials. Remaining attempts: "
+                    + accountLockService.getRemainingAttempts(email));
         }
 
-        /**
-         * Generate signInResponse
-         */
         accountLockService.resetFailedAttempts(email);
         rateLimitService.resetLoginAttempts(email);
 
