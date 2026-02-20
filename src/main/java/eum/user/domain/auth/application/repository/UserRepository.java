@@ -11,7 +11,7 @@ import java.util.Optional;
 public interface UserRepository extends JpaRepository<User, String> {
     Optional<User> findByBsmId(String s);
 
-    Optional<Object> findByUsername(String uniqueUsername);
+    Optional<User> findByUsername(String uniqueUsername);
 
     Optional<User> findByEmail(@NotNull String email);
 }

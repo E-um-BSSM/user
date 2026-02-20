@@ -37,6 +37,7 @@ public class User {
 
     @Column(name = "system_role", nullable = false)
     @Enumerated(EnumType.STRING)
+    @Builder.Default
     private SystemRole systemRole = SystemRole.STUDENT; // 계정 역할
 
     @Column(name = "bsm_id")
@@ -58,5 +59,6 @@ public class User {
 
     @Column(name = "equipped_badge")
     @Enumerated(EnumType.STRING)
+    @Builder.Default
     private EquippedBadge equippedBadge = EquippedBadge.STARTER; // 착용 장비
 }

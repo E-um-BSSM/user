@@ -22,7 +22,7 @@ public class GetProfileUseCase {
     public ProfileResponse getProfile(String username) {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(UserNotFoundException::new);
-        Profile profile = profileRepository.findById(user.getUserId())
+        Profile profile = profileRepository.findById(user.getId())
                 .orElseThrow(ProfileNotFoundException::new);
         return ProfileResponse.from(username,  profile);
     }
