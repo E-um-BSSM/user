@@ -8,6 +8,8 @@ import eum.user.domain.auth.entity.User;
 import eum.user.global.config.JwtProperties;
 import eum.user.global.exception.BadRequestException;
 import eum.user.global.exception.UserNotFoundException;
+import eum.user.global.security.AccountLockService;
+import eum.user.global.security.RateLimitService;
 import eum.user.global.util.JwtUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

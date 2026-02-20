@@ -1,8 +1,8 @@
 package eum.user.global.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import eum.user.domain.auth.application.usecase.AccountLockService;
-import eum.user.domain.auth.application.usecase.RateLimitService;
+import eum.user.global.security.AccountLockService;
+import eum.user.global.security.RateLimitService;
 import eum.user.global.security.LoginSecurityFilter;
 import eum.user.global.security.UserAuthenticationFilter;
 import lombok.RequiredArgsConstructor;
