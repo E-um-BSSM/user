@@ -11,7 +11,7 @@ public record BsmUserSyncRequest(
         String username
 ) {
     public User toEntity() {
-        User.builder()
+        return User.builder()
             .bsmId(this.bsmId())
             .email(this.email())
             .username(this.username)
