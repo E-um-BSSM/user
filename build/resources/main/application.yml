@@ -1,14 +1,14 @@
 server:
-  port: 8080
+  port: ${PORT:8080}
 
 spring:
   cloud:
     compatibility-verifier:
       enabled: false
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/eum}
-    username: ${SPRING_DATASOURCE_USERNAME:root}
-    password: ${SPRING_DATASOURCE_PASSWORD:password}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://aws-1-ap-northeast-2.pooler.supabase.com:6543/postgres?sslmode=require&currentSchema=user}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres.vsqijgqnwlrdqkxslmwp}
+    password: ${SPRING_DATASOURCE_PASSWORD:NAW4vAyERGAvuFEx}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
@@ -20,7 +20,7 @@ spring:
         dialect: org.hibernate.dialect.PostgreSQLDialect
   data:
     redis:
-      host: ${REDIS_HOST:localhost}
+      host: ${REDIS_HOST:rich-burro-56590.upstash.io}
       port: ${REDIS_PORT:6379}
       password: ${REDIS_PASSWORD:}
  
