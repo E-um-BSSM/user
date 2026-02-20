@@ -14,10 +14,9 @@ public record BsmUserSyncRequest(
         User.builder()
             .bsmId(this.bsmId())
             .email(this.email())
-            .username(this.username + "_" + UUID.randomUUID().toString().substring(0, 4))
-            .password(passwordEncoder.encode("BSM_OAUTH_USER_" + UUID.randomUUID()))
+            .username(this.username)
             .authProvider("bsm")
-            .role(SystemRole.STUDENT)
+            .systemRole(SystemRole.STUDENT)
             .build();
     }
 }

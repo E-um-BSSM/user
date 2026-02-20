@@ -1,4 +1,4 @@
-package eum.user.domain.auth.application.usecase;
+package eum.user.global.security;
 
 import eum.user.global.config.SecurityProperties;
 import lombok.RequiredArgsConstructor;

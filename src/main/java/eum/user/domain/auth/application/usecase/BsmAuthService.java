@@ -6,8 +6,9 @@ import eum.user.domain.auth.application.repository.TokenRepository;
 import eum.user.domain.auth.application.repository.UserRepository;
 import eum.user.domain.auth.entity.User;
 import eum.user.global.config.JwtProperties;
-import eum.user.global.constclass.SystemRole;
 import eum.user.global.exception.BadRequestException;
+import eum.user.global.security.AccountLockService;
+import eum.user.global.security.RateLimitService;
 import eum.user.global.util.JwtUtil;
 import leehj050211.bsmOauth.BsmOauth;
 import leehj050211.bsmOauth.dto.resource.BsmUserResource;
@@ -15,11 +16,14 @@ import leehj050211.bsmOauth.exception.BsmOAuthCodeNotFoundException;
 import leehj050211.bsmOauth.exception.BsmOAuthInvalidClientException;
 import leehj050211.bsmOauth.exception.BsmOAuthTokenNotFoundException;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.Date;
 import java.util.UUID;
 
 @Service
@@ -28,8 +32,11 @@ public class BsmAuthService {
 
     private final BsmOauth bsmOauth;
     private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
     private final TokenRepository tokenRepository;
+    private final JwtUtil jwtUtil;
+    private final AccountLockService accountLockService;
+    private final RateLimitService rateLimitService;
+    private final JwtProperties jwtProperties;
 
     @Transactional
     public SignInResponse bsmLogin(String authCode) {
@@ -52,5 +59,28 @@ public class BsmAuthService {
         } catch (IOException e) {
             throw new RuntimeException("BSM OAuth IO error", e);
         }
+    }
+
+    @Transactional
+    public SignInResponse syncBsmUser(BsmUserSyncRequest request) {
+        User user = userRepository.findByBsmId(request.bsmId())
+                .orElseGet(() -> request.toEntity());
+
+        User saved = userRepository.save(user);
+        String email = user.getEmail();
+
+        accountLockService.resetFailedAttempts(email);
+        rateLimitService.resetLoginAttempts(email);
+
+        String accessToken = jwtUtil.generateAccessToken(user.getId(), email);
+        String refreshToken = jwtUtil.generateRefreshToken(user.getId());
+
+        tokenRepository.saveRefreshToken(user.getId(), refreshToken, jwtProperties.getRefreshExpiration());
+
+        Date expirationDate = jwtUtil.getExpirationDateFromToken(accessToken);
+        String expiresIn = LocalDateTime.ofInstant(expirationDate.toInstant(), ZoneId.systemDefault())
+                .format(DateTimeFormatter.ISO_DATE_TIME);
+
+        return SignInResponse.from(user, accessToken, refreshToken, expiresIn);
     }
 }

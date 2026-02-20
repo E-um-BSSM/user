@@ -2,6 +2,7 @@ package eum.user.domain.auth.adapter.controller;
 
 import eum.user.domain.auth.application.dto.request.BsmUserSyncRequest;
 import eum.user.domain.auth.application.dto.response.SignInResponse;
+import eum.user.domain.auth.application.usecase.BsmAuthService;
 import eum.user.global.config.BsmOauthConfig;
 import eum.user.global.dto.ApiResponse;
 import jakarta.validation.Valid;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 public class BsmController {
 
     private final BsmOauthConfig bsmOauthConfig;
+    private final BsmAuthService bsmAuthService;
 
     @GetMapping("/bsm/login")
     public ResponseEntity<Void> bsmLoginRedirect() {
@@ -30,14 +32,14 @@ public class BsmController {
     public ResponseEntity<ApiResponse<SignInResponse>> bsmLogin(
             @RequestParam("code") String authCode
     ) {
-        return ResponseEntity.ok(ApiResponse.ok(authService.bsmLogin(authCode)));
+        return ResponseEntity.ok(ApiResponse.ok(bsmAuthService.bsmLogin(authCode)));
     }
 
     @PostMapping("/sync/bsm")
     public ResponseEntity<ApiResponse<SignInResponse>> syncBsm(
             @RequestBody @Valid BsmUserSyncRequest request
     ) {
-        return ResponseEntity.ok(ApiResponse.ok(authService.syncBsmUser(request)));
+        return ResponseEntity.ok(ApiResponse.ok(bsmAuthService.syncBsmUser(request)));
     }
 
 }
