@@ -24,7 +24,7 @@ public class GetProfileListUseCase {
     public ProfileListResponse getProfileList() {
         List<Profile> profiles = profileRepository.findAll();
         List<ProfileResponse> profileList = profiles.stream().map(profile -> {
-            String username = userRepository.findByUserId(profile.getUserId()).map(User::getUsername)
+            String username = userRepository.findById(profile.getUserId()).map(User::getUsername)
                     .orElseThrow(UserNotFoundException::new);
             return ProfileResponse.from(username, profile);
         }).toList();
