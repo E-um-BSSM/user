@@ -8,6 +8,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
+import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
@@ -30,6 +31,7 @@ import java.util.Map;
  * rate limit / account lock 체크 및 카운터 증가 로직이 이 필터로 이동됩니다.
  * UseCase에는 실패 시 {@code recordFailedAttempt}, 성공 시 {@code reset} 만 남습니다.
  */
+@Component
 @RequiredArgsConstructor
 public class LoginSecurityFilter extends OncePerRequestFilter {
 

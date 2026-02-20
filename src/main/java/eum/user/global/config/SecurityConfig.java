@@ -43,11 +43,11 @@ public class SecurityConfig {
                 // 1. LoginSecurityFilter  → 로그인 요청의 rate limit / account lock 체크
                 // 2. UserAuthenticationFilter → JWT 검증 및 SecurityContext 세팅
                 .addFilterBefore(
-                        new LoginSecurityFilter(accountLockService, rateLimitService, objectMapper),
-                        UserAuthenticationFilter.class)
-                .addFilterBefore(
                         userAuthenticationFilter,
-                        UsernamePasswordAuthenticationFilter.class);
+                        UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(
+                        new LoginSecurityFilter(accountLockService, rateLimitService, objectMapper),
+                        UserAuthenticationFilter.class);
 
         return http.build();
     }
