@@ -1,4 +1,4 @@
-package eum.user.global.config;
+package eum.user.global.util;
 
 import eum.user.global.exception.UnauthorizedException;
 import eum.user.global.security.UserAuthenticationDetails;

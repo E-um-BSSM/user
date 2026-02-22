@@ -43,7 +43,7 @@ public record SignUpResponse(
                 user.getStrength(),
                 user.getCreatedAt().format(FORMATTER),
                 user.getCurrency(),
-                user.getDailyCompensationAt().format(FORMATTER),
+                user.getDailyCompensationAt() != null ? user.getDailyCompensationAt().format(FORMATTER) :  null,
                 user.getEquippedBadge().toString()
         );
     }

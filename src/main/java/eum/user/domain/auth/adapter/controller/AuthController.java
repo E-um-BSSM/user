@@ -7,7 +7,7 @@ import eum.user.domain.auth.application.dto.response.AccessTokenResponse;
 import eum.user.domain.auth.application.dto.response.SignInResponse;
 import eum.user.domain.auth.application.dto.response.SignUpResponse;
 import eum.user.domain.auth.application.usecase.*;
-import eum.user.global.config.SecurityUtil;
+import eum.user.global.util.SecurityUtil;
 import eum.user.global.dto.ApiResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
