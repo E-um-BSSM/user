@@ -44,7 +44,7 @@ public record SignInResponse(
                 refreshToken,
                 expiresIn,
                 user.getCurrency(),
-                user.getDailyCompensationAt().format(FORMATTER),
+                user.getDailyCompensationAt() != null ? user.getDailyCompensationAt().format(FORMATTER) : null,
                 user.getEquippedBadge().toString(),
                 user.getAuthProvider(),
                 user.getPhone());

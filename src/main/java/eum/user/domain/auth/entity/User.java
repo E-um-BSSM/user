@@ -4,6 +4,7 @@ import eum.user.global.constclass.EquippedBadge;
 import eum.user.global.constclass.SystemRole;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
@@ -31,7 +32,8 @@ public class User {
     @Column(nullable = false)
     private String password; // 비밀번호
 
-    @Column(nullable = false, columnDefinition = "integer default 1000")
+    @ColumnDefault("1000")
+    @Column(nullable = false)
     @Builder.Default
     private Long strength = 1000L; // 내공
 
@@ -48,9 +50,11 @@ public class User {
 
     @Column(name = "created_at", nullable = false, updatable = false)
     @CreationTimestamp
-    private LocalDateTime createdAt;
+    @Builder.Default
+    private LocalDateTime createdAt = LocalDateTime.now();
 
-    @Column(nullable = false, columnDefinition = "integer default 0")
+    @ColumnDefault("0")
+    @Column(nullable = false)
     @Builder.Default
     private Long currency = 0L; // 재화
 

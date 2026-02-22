@@ -31,6 +31,7 @@ public class UserAuthenticationFilter extends OncePerRequestFilter {
 
         String token = resolveToken(request);
 
+
         if (token != null) {
             try {
                 if (!tokenRepository.isBlacklisted(token)
