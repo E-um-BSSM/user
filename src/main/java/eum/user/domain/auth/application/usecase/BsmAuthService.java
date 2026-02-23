@@ -5,6 +5,7 @@ import eum.user.domain.auth.application.dto.response.SignInResponse;
 import eum.user.domain.auth.application.repository.TokenRepository;
 import eum.user.domain.auth.application.repository.UserRepository;
 import eum.user.domain.auth.entity.User;
+import eum.user.domain.profile.application.usecase.CreateProfileUseCase;
 import eum.user.global.config.JwtProperties;
 import eum.user.global.exception.BadRequestException;
 import eum.user.global.security.AccountLockService;
@@ -32,6 +33,7 @@ import java.util.UUID;
 public class BsmAuthService {
 
     private final BsmOauth bsmOauth;
+    private final CreateProfileUseCase createProfileUseCase;
     private final UserRepository userRepository;
     private final TokenRepository tokenRepository;
     private final JwtUtil jwtUtil;
@@ -72,6 +74,8 @@ public class BsmAuthService {
             User newUser = userRepository.save(request.toEntity());
             user = Optional.of(newUser);
         }
+
+        createProfileUseCase.createProfile(user.get().getBsmId());
 
         String email = user.get().getEmail();
 
