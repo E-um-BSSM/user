@@ -4,6 +4,8 @@ import eum.user.domain.auth.application.dto.request.SignUpRequest;
 import eum.user.domain.auth.application.dto.response.SignUpResponse;
 import eum.user.domain.auth.application.repository.UserRepository;
 import eum.user.domain.auth.entity.User;
+import eum.user.domain.profile.application.usecase.CreateProfileUseCase;
+import eum.user.domain.profile.application.usecase.UpdateProfileUseCase;
 import eum.user.global.exception.EmailAlreadyExistException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -14,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class SignUpUseCase {
 
     private final UserRepository userRepository;
+    private final CreateProfileUseCase createProfileUseCase;
 
     @Transactional
     public SignUpResponse signUp(SignUpRequest request) {
@@ -23,6 +26,8 @@ public class SignUpUseCase {
         User user = request.toEntity();
 
         user = userRepository.save(user);
+
+        createProfileUseCase.createProfile(user.getId());
 
         return SignUpResponse.from(user);
     }
