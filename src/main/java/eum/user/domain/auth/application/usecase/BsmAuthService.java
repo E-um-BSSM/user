@@ -70,7 +70,7 @@ public class BsmAuthService {
             user.get().setBsmId(request.bsmId());
         }else {
             User newUser = userRepository.save(request.toEntity());
-
+            user = Optional.of(newUser);
         }
 
         String email = user.get().getEmail();
