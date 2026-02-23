@@ -12,6 +12,8 @@ public record BsmUserSyncRequest(
 ) {
     public User toEntity() {
         return User.builder()
+            .id(UUID.randomUUID().toString())
+            .password(UUID.randomUUID().toString())
             .bsmId(this.bsmId())
             .email(this.email())
             .username(this.username)
