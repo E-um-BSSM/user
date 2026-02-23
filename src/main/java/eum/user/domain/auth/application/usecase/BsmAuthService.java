@@ -24,6 +24,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -63,24 +64,28 @@ public class BsmAuthService {
 
     @Transactional
     public SignInResponse syncBsmUser(BsmUserSyncRequest request) {
-        User user = userRepository.findByBsmId(request.bsmId())
-                .orElseGet(() -> request.toEntity());
+        Optional<User> user = userRepository.findByBsmId(request.bsmId());
 
-        User saved = userRepository.save(user);
-        String email = user.getEmail();
+        if (user.isPresent()) {
+            user.get().setBsmId(request.bsmId());
+        }else {
+            User newUser = userRepository.save(request.toEntity());
+        }
+
+        String email = user.get().getEmail();
 
         accountLockService.resetFailedAttempts(email);
         rateLimitService.resetLoginAttempts(email);
 
-        String accessToken = jwtUtil.generateAccessToken(user.getId(), email);
-        String refreshToken = jwtUtil.generateRefreshToken(user.getId());
+        String accessToken = jwtUtil.generateAccessToken(user.get().getId(), email);
+        String refreshToken = jwtUtil.generateRefreshToken(user.get().getId());
 
-        tokenRepository.saveRefreshToken(user.getId(), refreshToken, jwtProperties.getRefreshExpiration());
+        tokenRepository.saveRefreshToken(user.get().getId(), refreshToken, jwtProperties.getRefreshExpiration());
 
         Date expirationDate = jwtUtil.getExpirationDateFromToken(accessToken);
         String expiresIn = LocalDateTime.ofInstant(expirationDate.toInstant(), ZoneId.systemDefault())
                 .format(DateTimeFormatter.ISO_DATE_TIME);
 
-        return SignInResponse.from(user, accessToken, refreshToken, expiresIn);
+        return SignInResponse.from(user.get(), accessToken, refreshToken, expiresIn);
     }
 }
