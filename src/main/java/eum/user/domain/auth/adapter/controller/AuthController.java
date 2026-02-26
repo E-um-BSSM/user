@@ -1,8 +1,6 @@
 package eum.user.domain.auth.adapter.controller;
 
-import eum.user.domain.auth.application.dto.request.RefreshTokenRequest;
-import eum.user.domain.auth.application.dto.request.SignInRequest;
-import eum.user.domain.auth.application.dto.request.SignUpRequest;
+import eum.user.domain.auth.application.dto.request.*;
 import eum.user.domain.auth.application.dto.response.AccessTokenResponse;
 import eum.user.domain.auth.application.dto.response.SignInResponse;
 import eum.user.domain.auth.application.dto.response.SignUpResponse;
@@ -24,6 +22,8 @@ public class AuthController {
     private final SignOutUseCase signOutUseCase;
     private final WithdrawUseCase withdrawUseCase;
     private final RefreshUseCase refreshUseCase;
+    private final SendVerificationCodeUseCase sendVerificationCodeUseCase;
+    private final VerifyEmailCodeUseCase verifyEmailCodeUseCase;
     private final SecurityUtil securityUtil;
 
     @PostMapping("/signup")
@@ -46,8 +46,7 @@ public class AuthController {
 
     @PostMapping("/signout")
     public ResponseEntity<Void> signout(
-            @RequestBody @Valid RefreshTokenRequest refreshTokenRequest
-    ) {
+            @RequestBody @Valid RefreshTokenRequest refreshTokenRequest) {
         String userId = securityUtil.getCurrentUserId();
         signOutUseCase.singOut(refreshTokenRequest, userId);
 
@@ -56,8 +55,7 @@ public class AuthController {
 
     @PostMapping("/refresh")
     public ResponseEntity<ApiResponse<AccessTokenResponse>> refresh(
-            @RequestBody @Valid RefreshTokenRequest refreshTokenRequest
-    ) {
+            @RequestBody @Valid RefreshTokenRequest refreshTokenRequest) {
         String userId = securityUtil.getCurrentUserId();
         AccessTokenResponse response = refreshUseCase.refreshAccessToken(refreshTokenRequest, userId);
 
@@ -66,10 +64,35 @@ public class AuthController {
 
     @PostMapping("/withdraw")
     public ResponseEntity<Void> withdraw(
-            @RequestBody @Valid RefreshTokenRequest refreshTokenRequest
-    ) {
+            @RequestBody @Valid RefreshTokenRequest refreshTokenRequest) {
         String userId = securityUtil.getCurrentUserId();
         withdrawUseCase.withdraw(userId, refreshTokenRequest);
+
+        return ResponseEntity.noContent().build();
+    }
+
+    /**
+     * 이메일 인증 코드 발송
+     * POST /auth/email/send
+     */
+    @PostMapping("/email/send")
+    public ResponseEntity<Void> sendVerificationCode(
+            @RequestBody @Valid SendVerificationCodeRequest request
+    ) {
+        sendVerificationCodeUseCase.sendCode(request.email());
+
+        return ResponseEntity.noContent().build();
+    }
+
+    /**
+     * 이메일 인증 코드 확인
+     * POST /auth/email/verify
+     */
+    @PostMapping("/email/verify")
+    public ResponseEntity<Void> verifyEmailCode(
+            @RequestBody @Valid VerifyEmailCodeRequest request
+    ) {
+        verifyEmailCodeUseCase.verify(request.email(), request.code());
 
         return ResponseEntity.noContent().build();
     }
