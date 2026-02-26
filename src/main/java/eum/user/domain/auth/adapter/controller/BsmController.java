@@ -10,6 +10,7 @@ import eum.user.global.exception.BadRequestException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
@@ -24,6 +25,7 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/auth")
 @RequiredArgsConstructor
+@Slf4j
 public class BsmController {
 
     private final BsmOauthConfig bsmOauthConfig;
@@ -31,7 +33,11 @@ public class BsmController {
     private final BsmStateService bsmStateService;
 
     @GetMapping("/bsm/login")
-    public ResponseEntity<ApiResponse<Map<String, String>>> bsmLoginRedirect(HttpServletRequest request) {
+    public ResponseEntity<?> bsmLoginRedirect(
+            @RequestHeader(value = "Accept", required = false) String accept,
+            @RequestHeader(value = "X-Requested-With", required = false) String requestedWith,
+            @RequestHeader(value = "Sec-Fetch-Mode", required = false) String secFetchMode
+    ) {
         String state = bsmStateService.issueState();
 
         String authorizeUrl = UriComponentsBuilder
@@ -42,13 +48,24 @@ public class BsmController {
                 .build(true)
                 .toUriString();
 
-        ResponseCookie cookie = ResponseCookie.from("bsm_oauth_state", state)
+        ResponseCookie.ResponseCookieBuilder cookieBuilder = ResponseCookie.from("bsm_oauth_state", state)
                 .httpOnly(true)
-                .secure(isSecureRequest(request))
-                .sameSite("Lax")
-                .path("/")
-                .maxAge(Duration.ofMinutes(5))
-                .build();
+                .secure(true)
+                .sameSite("None")
+                .path("/auth/bsm")
+                .maxAge(Duration.ofMinutes(5));
+        String cookieDomain = resolveCookieDomain();
+        if (cookieDomain != null) {
+            cookieBuilder.domain(cookieDomain);
+        }
+        ResponseCookie cookie = cookieBuilder.build();
+
+        if (isBrowserNavigationRequest(accept, requestedWith, secFetchMode)) {
+            return ResponseEntity.status(HttpStatus.FOUND)
+                    .header("Set-Cookie", cookie.toString())
+                    .location(URI.create(authorizeUrl))
+                    .build();
+        }
 
         return ResponseEntity.ok()
                 .header("Set-Cookie", cookie.toString())
@@ -60,14 +77,17 @@ public class BsmController {
             @RequestParam(value = "code", required = false) String authCode,
             @RequestParam(value = "state", required = false) String state,
             @CookieValue(value = "bsm_oauth_state", required = false) String cookieState,
+            HttpServletRequest request,
             @RequestHeader(value = "Accept", required = false) String accept,
             @RequestHeader(value = "X-Requested-With", required = false) String requestedWith,
             @RequestHeader(value = "Sec-Fetch-Mode", required = false) String secFetchMode
     ) {
+        String effectiveState = (state == null || state.isBlank()) ? cookieState : state;
+
         if (isBrowserNavigationRequest(accept, requestedWith, secFetchMode)) {
             URI location = UriComponentsBuilder.fromUriString(bsmOauthConfig.getFrontendCallbackUrl())
                     .queryParamIfPresent("code", Optional.ofNullable(authCode))
-                    .queryParamIfPresent("state", Optional.ofNullable(state))
+                    .queryParamIfPresent("state", Optional.ofNullable(effectiveState))
                     .build(true)
                     .toUri();
 
@@ -77,13 +97,20 @@ public class BsmController {
         }
 
         if (authCode == null || authCode.isBlank()) {
+            logOAuthFailureContext(request, authCode, state, cookieState, "code_missing");
             throw new BadRequestException("BSM OAuth code is required");
         }
-        if (state == null || state.isBlank()) {
-            throw new BadRequestException("BSM OAuth state is required");
+        if (effectiveState == null || effectiveState.isBlank()) {
+            logOAuthFailureContext(request, authCode, state, cookieState, "state_missing");
+            throw new BadRequestException("state_missing");
         }
 
-        return ResponseEntity.ok(ApiResponse.ok(bsmAuthService.bsmLogin(authCode, state, cookieState)));
+        try {
+            return ResponseEntity.ok(ApiResponse.ok(bsmAuthService.bsmLogin(authCode, effectiveState, cookieState)));
+        } catch (BadRequestException e) {
+            logOAuthFailureContext(request, authCode, state, cookieState, e.getMessage());
+            throw e;
+        }
     }
 
     @PostMapping("/sync/bsm")
@@ -106,11 +133,46 @@ public class BsmController {
         return accept != null && accept.contains("text/html");
     }
 
-    private boolean isSecureRequest(HttpServletRequest request) {
-        String forwardedProto = request.getHeader("X-Forwarded-Proto");
-        if (forwardedProto != null) {
-            return forwardedProto.contains("https");
+    private String resolveCookieDomain() {
+        String configured = bsmOauthConfig.getStateCookieDomain();
+        if (configured == null || configured.isBlank()) {
+            return null;
         }
-        return request.isSecure();
+        return configured;
+    }
+
+    private void logOAuthFailureContext(
+            HttpServletRequest request,
+            String code,
+            String state,
+            String cookieState,
+            String reason
+    ) {
+        String origin = request.getHeader("Origin");
+        String referer = request.getHeader("Referer");
+        String cookieHeader = request.getHeader("Cookie");
+        String host = request.getHeader("Host");
+
+        log.warn(
+                "BSM OAuth callback rejected reason={} host={} origin={} referer={} cookie_header_present={} code_present={} state_present={} cookie_state={}",
+                reason,
+                host,
+                origin,
+                referer,
+                cookieHeader != null && !cookieHeader.isBlank(),
+                code != null && !code.isBlank(),
+                state != null && !state.isBlank(),
+                maskState(cookieState)
+        );
+    }
+
+    private String maskState(String state) {
+        if (state == null || state.isBlank()) {
+            return "empty";
+        }
+        if (state.length() <= 8) {
+            return "****";
+        }
+        return state.substring(0, 4) + "..." + state.substring(state.length() - 4);
     }
 }

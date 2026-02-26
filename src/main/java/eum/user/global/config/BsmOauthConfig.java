@@ -20,6 +20,9 @@ public class BsmOauthConfig {
     @Value("${bsm.auth.frontend-callback-url}")
     private String frontendCallbackUrl;
 
+    @Value("${bsm.auth.state-cookie-domain:}")
+    private String stateCookieDomain;
+
     public String getClientId() {
         return clientId;
     }
@@ -30,6 +33,10 @@ public class BsmOauthConfig {
 
     public String getFrontendCallbackUrl() {
         return frontendCallbackUrl;
+    }
+
+    public String getStateCookieDomain() {
+        return stateCookieDomain;
     }
 
     @Bean("bsmOauth")
