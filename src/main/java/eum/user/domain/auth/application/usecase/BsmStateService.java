@@ -33,4 +33,13 @@ public class BsmStateService {
             throw new BadRequestException("BSM OAuth state is invalid or expired");
         }
     }
+
+    public void validateCookieState(String queryState, String cookieState) {
+        if (cookieState == null || cookieState.isBlank()) {
+            throw new BadRequestException("BSM OAuth state cookie is missing");
+        }
+        if (!queryState.equals(cookieState)) {
+            throw new BadRequestException("BSM OAuth invalid state");
+        }
+    }
 }
