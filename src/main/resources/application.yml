@@ -26,7 +26,7 @@ spring:
   mail:
     host: smtp.gmail.com
     port: 587
-    username: eumbackend@gmail.com
+    username: eum.bssm@gmail.com
     password: ${GMAIL_APP_PASSWORD}
     properties:
       mail:
