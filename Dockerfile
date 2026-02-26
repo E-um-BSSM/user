@@ -10,13 +10,15 @@ COPY settings.gradle ./
 
 # 라이브러리 미리 다운로드 (Source 코드가 없어도 의존성만 미리 해결)
 RUN chmod +x gradlew
-RUN ./gradlew dependencies --no-daemon || true
+RUN ./gradlew dependencies --no-daemon -Porg.gradle.java.installations.auto-download=false || true
 
 # 2️⃣ 실제 소스 코드 복사 (이후 단계는 코드 수정 시에만 다시 실행됨)
 COPY src ./src
 
 # 빌드 및 JAR 생성 (테스트 제외)
-RUN ./gradlew bootJar --no-daemon -x test
+# toolchain auto-download 비활성화: 이미지에 내장된 JDK 21 사용
+RUN ./gradlew bootJar --no-daemon -x test \
+    -Porg.gradle.java.installations.auto-download=false
 
 # 3️⃣ Package Stage (Runtime Stage)
 # 실행 시에는 JDK가 아닌 가벼운 JRE만 사용해서 이미지 용량을 줄입니다.
