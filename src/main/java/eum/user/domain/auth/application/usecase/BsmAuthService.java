@@ -42,11 +42,12 @@ public class BsmAuthService {
     private final JwtProperties jwtProperties;
 
     @Transactional
-    public SignInResponse bsmLogin(String authCode, String state) {
+    public SignInResponse bsmLogin(String authCode, String state, String cookieState) {
         if (authCode == null || authCode.isBlank()) {
             throw new BadRequestException("BSM OAuth code is required");
         }
 
+        bsmStateService.validateCookieState(state, cookieState);
         bsmStateService.validateAndConsume(state);
 
         try {

@@ -9,12 +9,16 @@ import eum.user.global.dto.ApiResponse;
 import eum.user.global.exception.BadRequestException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.net.URI;
+import java.time.Duration;
+import java.util.Map;
 import java.util.Optional;
 
 @RestController
@@ -27,26 +31,35 @@ public class BsmController {
     private final BsmStateService bsmStateService;
 
     @GetMapping("/bsm/login")
-    public ResponseEntity<Void> bsmLoginRedirect() {
+    public ResponseEntity<ApiResponse<Map<String, String>>> bsmLoginRedirect(HttpServletRequest request) {
         String state = bsmStateService.issueState();
 
-        URI location = UriComponentsBuilder
+        String authorizeUrl = UriComponentsBuilder
                 .fromHttpUrl("https://auth.bssm.app/oauth")
                 .queryParam("clientId", bsmOauthConfig.getClientId())
                 .queryParam("redirectURI", bsmOauthConfig.getRedirectUri())
                 .queryParam("state", state)
                 .build(true)
-                .toUri();
+                .toUriString();
 
-        return ResponseEntity.status(HttpStatus.FOUND)
-                .location(location)
+        ResponseCookie cookie = ResponseCookie.from("bsm_oauth_state", state)
+                .httpOnly(true)
+                .secure(isSecureRequest(request))
+                .sameSite("Lax")
+                .path("/")
+                .maxAge(Duration.ofMinutes(5))
                 .build();
+
+        return ResponseEntity.ok()
+                .header("Set-Cookie", cookie.toString())
+                .body(ApiResponse.ok(Map.of("redirect_url", authorizeUrl)));
     }
 
     @GetMapping("/bsm")
     public ResponseEntity<?> bsmLogin(
             @RequestParam(value = "code", required = false) String authCode,
             @RequestParam(value = "state", required = false) String state,
+            @CookieValue(value = "bsm_oauth_state", required = false) String cookieState,
             @RequestHeader(value = "Accept", required = false) String accept,
             @RequestHeader(value = "X-Requested-With", required = false) String requestedWith,
             @RequestHeader(value = "Sec-Fetch-Mode", required = false) String secFetchMode
@@ -70,7 +83,7 @@ public class BsmController {
             throw new BadRequestException("BSM OAuth state is required");
         }
 
-        return ResponseEntity.ok(ApiResponse.ok(bsmAuthService.bsmLogin(authCode, state)));
+        return ResponseEntity.ok(ApiResponse.ok(bsmAuthService.bsmLogin(authCode, state, cookieState)));
     }
 
     @PostMapping("/sync/bsm")
@@ -91,5 +104,13 @@ public class BsmController {
             return true;
         }
         return accept != null && accept.contains("text/html");
+    }
+
+    private boolean isSecureRequest(HttpServletRequest request) {
+        String forwardedProto = request.getHeader("X-Forwarded-Proto");
+        if (forwardedProto != null) {
+            return forwardedProto.contains("https");
+        }
+        return request.isSecure();
     }
 }
