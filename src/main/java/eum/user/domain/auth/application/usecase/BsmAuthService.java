@@ -37,19 +37,12 @@ public class BsmAuthService {
     private final UserRepository userRepository;
     private final TokenRepository tokenRepository;
     private final JwtUtil jwtUtil;
-    private final BsmStateService bsmStateService;
     private final AccountLockService accountLockService;
     private final RateLimitService rateLimitService;
     private final JwtProperties jwtProperties;
 
     @Transactional
-    public SignInResponse bsmLogin(String authCode, String state) {
-        if (authCode == null || authCode.isBlank()) {
-            throw new BadRequestException("BSM OAuth code is required");
-        }
-
-        bsmStateService.validateAndConsume(state);
-
+    public SignInResponse bsmLogin(String authCode) {
         try {
             String token = bsmOauth.getToken(authCode);
             BsmUserResource resource = bsmOauth.getResource(token);
