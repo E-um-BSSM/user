@@ -26,7 +26,6 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;
 import java.util.Optional;
-import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -37,12 +36,19 @@ public class BsmAuthService {
     private final UserRepository userRepository;
     private final TokenRepository tokenRepository;
     private final JwtUtil jwtUtil;
+    private final BsmStateService bsmStateService;
     private final AccountLockService accountLockService;
     private final RateLimitService rateLimitService;
     private final JwtProperties jwtProperties;
 
     @Transactional
-    public SignInResponse bsmLogin(String authCode) {
+    public SignInResponse bsmLogin(String authCode, String state) {
+        if (authCode == null || authCode.isBlank()) {
+            throw new BadRequestException("BSM OAuth code is required");
+        }
+
+        bsmStateService.validateAndConsume(state);
+
         try {
             String token = bsmOauth.getToken(authCode);
             BsmUserResource resource = bsmOauth.getResource(token);
@@ -70,7 +76,7 @@ public class BsmAuthService {
 
         if (user.isPresent()) {
             user.get().setBsmId(request.bsmId());
-        }else {
+        } else {
             User newUser = userRepository.save(request.toEntity());
             user = Optional.of(newUser);
         }

@@ -17,12 +17,19 @@ public class BsmOauthConfig {
     @Value("${bsm.auth.redirect-uri}")
     private String redirectUri;
 
+    @Value("${bsm.auth.frontend-callback-url}")
+    private String frontendCallbackUrl;
+
     public String getClientId() {
         return clientId;
     }
 
     public String getRedirectUri() {
         return redirectUri;
+    }
+
+    public String getFrontendCallbackUrl() {
+        return frontendCallbackUrl;
     }
 
     @Bean("bsmOauth")
