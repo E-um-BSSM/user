@@ -25,21 +25,21 @@ public class BsmStateService {
 
     public void validateAndConsume(String state) {
         if (state == null || state.isBlank()) {
-            throw new BadRequestException("BSM OAuth state is required");
+            throw new BadRequestException("state_missing");
         }
 
         Boolean deleted = redisTemplate.delete(BSM_STATE_PREFIX + state);
         if (!Boolean.TRUE.equals(deleted)) {
-            throw new BadRequestException("BSM OAuth state is invalid or expired");
+            throw new BadRequestException("state_expired");
         }
     }
 
     public void validateCookieState(String queryState, String cookieState) {
         if (cookieState == null || cookieState.isBlank()) {
-            throw new BadRequestException("BSM OAuth state cookie is missing");
+            throw new BadRequestException("state_cookie_missing");
         }
         if (!queryState.equals(cookieState)) {
-            throw new BadRequestException("BSM OAuth invalid state");
+            throw new BadRequestException("state_mismatch");
         }
     }
 }
