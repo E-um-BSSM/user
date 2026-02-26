@@ -41,4 +41,3 @@ bsm:
     client-id: ${BSM_AUTH_CLIENT_ID:8ed791a5}
     client-secret: ${BSM_AUTH_CLIENT_SECRET:c09e296273383f5f1c0d735d6d52f966}
     redirect-uri: ${BSM_AUTH_REDIRECT_URI:https://gateway-232546968558.asia-northeast3.run.app/auth/bsm}
-    frontend-callback-url: ${FRONTEND_CALLBACK_URL:http://localhost:5173/auth/bsm/callback}
