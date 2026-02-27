@@ -1,13 +1,17 @@
 package eum.user.domain.auth.application.dto.request;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import eum.user.domain.auth.entity.User;
 import eum.user.global.constclass.SystemRole;
 
 import java.util.UUID;
 
 public record BsmUserSyncRequest(
+        @JsonProperty("bsm_id")
         String bsmId,
+
         String email,
+
         String username
 ) {
     public User toEntity() {
