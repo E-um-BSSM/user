@@ -26,7 +26,6 @@ dependencies {
     // User Service 전용
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-mail'
-    implementation 'com.github.leehj050211:bsm-oauth-java:1.1.1'
 
     // 공통 의존성 (Common에서 가져옴)
     implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'

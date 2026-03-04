@@ -10,16 +10,16 @@ import java.util.concurrent.TimeUnit;
 
 @Service
 @RequiredArgsConstructor
-public class BsmStateService {
+public class GoogleStateService {
 
-    private static final String BSM_STATE_PREFIX = "bsm_oauth_state:";
+    private static final String GOOGLE_STATE_PREFIX = "google_oauth_state:";
     private static final long STATE_TTL_MINUTES = 5L;
 
     private final RedisTemplate<String, String> redisTemplate;
 
     public String issueState() {
         String state = UUID.randomUUID().toString();
-        redisTemplate.opsForValue().set(BSM_STATE_PREFIX + state, "valid", STATE_TTL_MINUTES, TimeUnit.MINUTES);
+        redisTemplate.opsForValue().set(GOOGLE_STATE_PREFIX + state, "valid", STATE_TTL_MINUTES, TimeUnit.MINUTES);
         return state;
     }
 
@@ -28,7 +28,7 @@ public class BsmStateService {
             throw new BadRequestException("state_missing");
         }
 
-        Boolean deleted = redisTemplate.delete(BSM_STATE_PREFIX + state);
+        Boolean deleted = redisTemplate.delete(GOOGLE_STATE_PREFIX + state);
         if (!Boolean.TRUE.equals(deleted)) {
             throw new BadRequestException("state_expired");
         }

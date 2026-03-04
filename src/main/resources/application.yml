@@ -8,7 +8,7 @@ spring:
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://aws-1-ap-northeast-2.pooler.supabase.com:6543/postgres?sslmode=require&currentSchema=users&prepareThreshold=0&preferQueryMode=simple}
     username: ${SPRING_DATASOURCE_USERNAME:postgres.vsqijgqnwlrdqkxslmwp}
-    password: ${SPRING_DATASOURCE_PASSWORD:}
+    password: ${SPRING_DATASOURCE_PASSWORD:NAW4vAyERGAvuFEx}
     driver-class-name: org.postgresql.Driver
   flyway:
     enabled: true
@@ -51,7 +51,7 @@ security:
     login-attempts: 10
     duration: 300000 # 5 minutes in milliseconds
 
-bsm:
+google:
   auth:
     client-id: ${BSM_AUTH_CLIENT_ID:8ed791a5}
     client-secret: ${BSM_AUTH_CLIENT_SECRET:c09e296273383f5f1c0d735d6d52f966}
