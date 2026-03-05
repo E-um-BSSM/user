@@ -42,8 +42,8 @@ public class User {
     @Builder.Default
     private SystemRole systemRole = SystemRole.STUDENT; // 계정 역할
 
-    @Column(name = "bsm_id")
-    private String bsmId; // BSM OAuth 연동용 아이디
+    @Column(name = "google_id")
+    private String googleId; // Google OAuth 연동용 아이디
 
     @Column(name = "auth_provider")
     private String authProvider; // 로그인한 방법

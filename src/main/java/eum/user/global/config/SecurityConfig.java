@@ -32,6 +32,9 @@ public class SecurityConfig {
     private final AccountLockService accountLockService;
     private final RateLimitService rateLimitService;
     private final ObjectMapper objectMapper;
+    private final eum.user.domain.auth.application.usecase.CustomOAuth2UserService customOAuth2UserService;
+    private final eum.user.domain.auth.application.usecase.CustomOAuth2SuccessHandler customOAuth2SuccessHandler;
+    private final eum.user.domain.auth.application.usecase.CustomOAuth2FailureHandler customOAuth2FailureHandler;
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -49,12 +52,18 @@ public class SecurityConfig {
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/auth/signin", "/auth/signup", "/auth/refresh", "/auth/withdraw").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/auth/signin", "/auth/signup", "/auth/refresh",
+                                "/auth/withdraw")
+                        .permitAll()
                         .requestMatchers(HttpMethod.GET, "/", "/auth/**").permitAll()
-                        .requestMatchers("/auth/**", "/error").permitAll()
+                        .requestMatchers("/auth/**", "/error", "/login/oauth2/code/**").permitAll()
                         .anyRequest().authenticated())
+                .oauth2Login(oauth2 -> oauth2
+                        .userInfoEndpoint(userInfo -> userInfo.userService(customOAuth2UserService))
+                        .successHandler(customOAuth2SuccessHandler)
+                        .failureHandler(customOAuth2FailureHandler))
                 // 필터 체인 순서:
-                // 1. LoginSecurityFilter  → 로그인 요청의 rate limit / account lock 체크
+                // 1. LoginSecurityFilter → 로그인 요청의 rate limit / account lock 체크
                 // 2. UserAuthenticationFilter → JWT 검증 및 SecurityContext 세팅
                 .addFilterBefore(
                         userAuthenticationFilter,
@@ -71,8 +80,7 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOriginPatterns(List.of(
                 "http://localhost:5173",
-                "http://127.0.0.1:5173"
-        ));
+                "http://127.0.0.1:5173"));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setExposedHeaders(List.of("Authorization"));
