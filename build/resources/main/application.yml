@@ -2,6 +2,17 @@ server:
   port: ${PORT:8080}
 
 spring:
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_AUTH_CLIENT_ID:232546968558-ne6s5k040dc5fepk5clmvnog83mpgos5.apps.googleusercontent.com}
+            client-secret: ${GOOGLE_AUTH_CLIENT_SECRET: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}
+            redirect-uri: ${GOOGLE_AUTH_REDIRECT_URI:http://localhost:8080/login/oauth2/code/google}
+            scope:
+              - email
+              - profile
   cloud:
     compatibility-verifier:
       enabled: false
@@ -10,9 +21,13 @@ spring:
     username: ${SPRING_DATASOURCE_USERNAME:postgres.vsqijgqnwlrdqkxslmwp}
     password: ${SPRING_DATASOURCE_PASSWORD:NAW4vAyERGAvuFEx}
     driver-class-name: org.postgresql.Driver
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
     show-sql: true
     properties:
       hibernate:
@@ -47,10 +62,7 @@ security:
     login-attempts: 10
     duration: 300000 # 5 minutes in milliseconds
 
-google:
+
+app:
   auth:
-    client-id: ${BSM_AUTH_CLIENT_ID:8ed791a5}
-    client-secret: ${BSM_AUTH_CLIENT_SECRET:c09e296273383f5f1c0d735d6d52f966}
-    redirect-uri: ${BSM_AUTH_REDIRECT_URI:https://gateway-232546968558.asia-northeast3.run.app/auth/bsm}
-    frontend-callback-url: ${FRONTEND_CALLBACK_URL:http://localhost:5173/auth/bsm/callback}
-    state-cookie-domain: ${BSM_STATE_COOKIE_DOMAIN:}
+    frontend-callback-url: ${FRONTEND_CALLBACK_URL:http://localhost:5173/auth/google/callback}
