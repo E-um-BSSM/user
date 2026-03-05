@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS users (
     password VARCHAR(255) NOT NULL,
     strength BIGINT NOT NULL DEFAULT 1000,
     system_role VARCHAR(50) NOT NULL DEFAULT 'STUDENT',
-    bsm_id VARCHAR(255),
+    google_id VARCHAR(255),
     auth_provider VARCHAR(50),
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     currency BIGINT NOT NULL DEFAULT 0,
