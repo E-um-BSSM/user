@@ -1,10 +1,7 @@
 package eum.user.global.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import eum.user.global.security.AccountLockService;
-import eum.user.global.security.RateLimitService;
-import eum.user.global.security.LoginSecurityFilter;
-import eum.user.global.security.UserAuthenticationFilter;
+import eum.user.global.security.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -35,6 +32,7 @@ public class SecurityConfig {
     private final eum.user.domain.auth.application.usecase.CustomOAuth2UserService customOAuth2UserService;
     private final eum.user.domain.auth.application.usecase.CustomOAuth2SuccessHandler customOAuth2SuccessHandler;
     private final eum.user.domain.auth.application.usecase.CustomOAuth2FailureHandler customOAuth2FailureHandler;
+    private final HttpCookieOAuth2AuthorizationRequestRepository authorizationRequestRepository;
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -59,6 +57,9 @@ public class SecurityConfig {
                         .requestMatchers("/auth/**", "/error", "/login/oauth2/code/**").permitAll()
                         .anyRequest().authenticated())
                 .oauth2Login(oauth2 -> oauth2
+                        .authorizationEndpoint(endpoint -> endpoint
+                                .authorizationRequestRepository(authorizationRequestRepository)
+                        )
                         .userInfoEndpoint(userInfo -> userInfo.userService(customOAuth2UserService))
                         .successHandler(customOAuth2SuccessHandler)
                         .failureHandler(customOAuth2FailureHandler))

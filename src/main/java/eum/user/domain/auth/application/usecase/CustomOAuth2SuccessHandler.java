@@ -5,6 +5,7 @@ import eum.user.domain.auth.application.repository.UserRepository;
 import eum.user.domain.auth.entity.User;
 import eum.user.global.config.JwtProperties;
 import eum.user.global.security.AccountLockService;
+import eum.user.global.security.HttpCookieOAuth2AuthorizationRequestRepository;
 import eum.user.global.security.RateLimitService;
 import eum.user.global.util.JwtUtil;
 import jakarta.servlet.ServletException;
@@ -37,6 +38,7 @@ public class CustomOAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHa
     private final AccountLockService accountLockService;
     private final RateLimitService rateLimitService;
     private final JwtProperties jwtProperties;
+    private final HttpCookieOAuth2AuthorizationRequestRepository authorizationRequestRepository;
 
     @Value("${app.auth.frontend-callback-url}")
     private String frontendCallbackUrl;
@@ -44,6 +46,7 @@ public class CustomOAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHa
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
             Authentication authentication) throws IOException, ServletException {
+        clearAuthenticationAttributes(request, response);
         OAuth2User oAuth2User = (OAuth2User) authentication.getPrincipal();
         String googleId = (String) oAuth2User.getAttributes().get("sub");
         String email = (String) oAuth2User.getAttributes().get("email");
@@ -77,5 +80,10 @@ public class CustomOAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHa
                 .build().toUriString();
 
         getRedirectStrategy().sendRedirect(request, response, redirectUrl);
+    }
+
+    protected void clearAuthenticationAttributes(HttpServletRequest request, HttpServletResponse response) {
+        super.clearAuthenticationAttributes(request);
+        authorizationRequestRepository.removeAuthorizationRequestCookies(request, response);
     }
 }
