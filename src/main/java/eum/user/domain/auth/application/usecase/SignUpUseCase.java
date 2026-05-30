@@ -9,6 +9,7 @@ import eum.user.domain.profile.application.usecase.CreateProfileUseCase;
 import eum.user.global.exception.EmailAlreadyExistException;
 import eum.user.global.exception.EmailNotVerifiedException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +20,7 @@ public class SignUpUseCase {
     private final UserRepository userRepository;
     private final CreateProfileUseCase createProfileUseCase;
     private final VerificationCodeRepository verificationCodeRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Transactional
     public SignUpResponse signUp(SignUpRequest request) {
@@ -30,12 +32,12 @@ public class SignUpUseCase {
             throw new EmailAlreadyExistException("Already Exist by this email: " + request.email());
         }
 
-        User user = request.toEntity();
+        String encodedPassword = passwordEncoder.encode(request.password());
+        User user = request.toEntity(encodedPassword);
         user = userRepository.save(user);
 
         createProfileUseCase.createProfile(user.getId());
 
-        // 회원가입 완료 후 인증 상태 삭제 (재사용 방지)
         verificationCodeRepository.deleteVerified(request.email());
 
         return SignUpResponse.from(user);

@@ -21,12 +21,12 @@ public record SignUpRequest(
         @JsonProperty("auth_provider")
         String authProvider
 ) {
-    public User toEntity() {
+    public User toEntity(String encodedPassword) {
         return User.builder()
-                .id(UUID.randomUUID().toString()) // 나중에 바꾸기
+                .id(UUID.randomUUID().toString())
                 .username(username)
                 .email(email)
-                .password(password)
+                .password(encodedPassword)
                 .build();
     }
 }

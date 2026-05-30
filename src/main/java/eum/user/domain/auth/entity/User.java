@@ -15,7 +15,6 @@ import java.time.LocalDateTime;
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 @Builder
 @Getter
-@Setter
 public class User {
 
     @Id
@@ -65,4 +64,8 @@ public class User {
     @Enumerated(EnumType.STRING)
     @Builder.Default
     private EquippedBadge equippedBadge = EquippedBadge.STARTER; // 착용 장비
+
+    public void equipBadge(EquippedBadge badge) {
+        this.equippedBadge = badge;
+    }
 }

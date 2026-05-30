@@ -12,6 +12,7 @@ import eum.user.global.security.AccountLockService;
 import eum.user.global.security.RateLimitService;
 import eum.user.global.util.JwtUtil;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,6 +31,7 @@ public class SignInUseCase {
     private final JwtUtil jwtUtil;
     private final TokenRepository tokenRepository;
     private final JwtProperties jwtProperties;
+    private final PasswordEncoder passwordEncoder;
 
     // rate limit 초과 체크, account lock 체크, 카운터 증가는
     // LoginSecurityFilter에서 처리된다.
@@ -40,7 +42,7 @@ public class SignInUseCase {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new UserNotFoundException("User Not Found"));
 
-        if (!user.getPassword().equals(request.password())) {
+        if (!passwordEncoder.matches(request.password(), user.getPassword())) {
             accountLockService.recordFailedAttempt(email);
             throw new BadRequestException("Invalid credentials. Remaining attempts: "
                     + accountLockService.getRemainingAttempts(email));

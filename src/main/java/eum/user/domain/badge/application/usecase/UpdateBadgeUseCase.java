@@ -22,11 +22,11 @@ public class UpdateBadgeUseCase {
         if (badgeRepository.findById(request.toIdEntity()).isPresent()) {
             if (statusRequest.equip()) {
                 userRepository.findById(request.userId()).ifPresent(user -> {
-                    user.setEquippedBadge(EquippedBadge.fromId(request.badgeId()));
+                    user.equipBadge(EquippedBadge.fromId(request.badgeId()));
                 });
             }else {
                 userRepository.findById(request.userId()).ifPresent(user -> {
-                    user.setEquippedBadge(EquippedBadge.STARTER);
+                    user.equipBadge(EquippedBadge.STARTER);
                 });
             }
         }else {
