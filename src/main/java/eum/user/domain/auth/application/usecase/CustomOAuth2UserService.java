@@ -59,7 +59,7 @@ public class CustomOAuth2UserService implements OAuth2UserService<OAuth2UserRequ
                     .systemRole(SystemRole.STUDENT)
                     .build();
             userRepository.save(user);
-            createProfileUseCase.createProfile(user.getGoogleId());
+            createProfileUseCase.createProfile(user.getId());
         }
 
         return new DefaultOAuth2User(

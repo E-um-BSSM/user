@@ -29,31 +29,31 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(UserNotFoundException.class)
     public ResponseEntity<ApiResponse<String>> userNotFoundHandleException(UserNotFoundException e) {
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(ApiResponse.fail("[ERROR: User/NotFound]  " + e.getMessage()));
     }
 
     @ExceptionHandler(TokenNotFoundException.class)
     public ResponseEntity<ApiResponse<String>> tokenNotFoundHandleException(TokenNotFoundException e) {
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(ApiResponse.fail("[ERROR: Security/Token/NotFound]  " + e.getMessage()));
     }
 
     @ExceptionHandler(UnauthorizedException.class)
     public ResponseEntity<ApiResponse<String>> unauthorizedHandleException(UnauthorizedException e) {
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(ApiResponse.fail("[ERROR: Security/Unauthorized]  " + e.getMessage()));
     }
 
     @ExceptionHandler(SecurityException.class)
     public ResponseEntity<ApiResponse<String>> securityHandleException(SecurityException e) {
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(ApiResponse.fail("[ERROR: Security/?]  " + e.getMessage()));
     }
 
     @ExceptionHandler(BadgeNotFoundException.class)
     public ResponseEntity<ApiResponse<String>> badgeNotFoundHandleException(BadgeNotFoundException e) {
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(ApiResponse.fail("[ERROR: User/Badge/NotFound]  " + e.getMessage()));
     }
 
