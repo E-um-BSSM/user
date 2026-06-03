@@ -56,8 +56,7 @@ public class AuthController {
     @PostMapping("/refresh")
     public ResponseEntity<ApiResponse<AccessTokenResponse>> refresh(
             @RequestBody @Valid RefreshTokenRequest refreshTokenRequest) {
-        String userId = securityUtil.getCurrentUserId();
-        AccessTokenResponse response = refreshUseCase.refreshAccessToken(refreshTokenRequest, userId);
+        AccessTokenResponse response = refreshUseCase.refreshAccessToken(refreshTokenRequest);
 
         return ResponseEntity.ok(ApiResponse.ok(response));
     }

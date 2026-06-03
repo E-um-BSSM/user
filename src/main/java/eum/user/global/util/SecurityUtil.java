@@ -2,6 +2,7 @@ package eum.user.global.util;
 
 import eum.user.global.exception.UnauthorizedException;
 import eum.user.global.security.UserAuthenticationDetails;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -14,7 +15,7 @@ public class SecurityUtil {
      */
     public static String getCurrentUserId() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null || !auth.isAuthenticated()) {
+        if (auth == null || !auth.isAuthenticated() || auth instanceof AnonymousAuthenticationToken) {
             throw new UnauthorizedException("Authentication required");
         }
         return auth.getName();
