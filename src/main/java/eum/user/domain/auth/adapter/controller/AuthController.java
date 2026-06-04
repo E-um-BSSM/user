@@ -45,10 +45,9 @@ public class AuthController {
     }
 
     @PostMapping("/signout")
-    public ResponseEntity<Void> signout(
-            @RequestBody @Valid RefreshTokenRequest refreshTokenRequest) {
+    public ResponseEntity<Void> signout() {
         String userId = securityUtil.getCurrentUserId();
-        signOutUseCase.singOut(refreshTokenRequest, userId);
+        signOutUseCase.signOut(userId);
 
         return ResponseEntity.noContent().build();
     }
@@ -62,10 +61,9 @@ public class AuthController {
     }
 
     @PostMapping("/withdraw")
-    public ResponseEntity<Void> withdraw(
-            @RequestBody @Valid RefreshTokenRequest refreshTokenRequest) {
+    public ResponseEntity<Void> withdraw() {
         String userId = securityUtil.getCurrentUserId();
-        withdrawUseCase.withdraw(userId, refreshTokenRequest);
+        withdrawUseCase.withdraw(userId);
 
         return ResponseEntity.noContent().build();
     }
