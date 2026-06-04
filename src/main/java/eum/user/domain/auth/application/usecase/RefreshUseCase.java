@@ -2,6 +2,7 @@ package eum.user.domain.auth.application.usecase;
 
 import eum.user.domain.auth.application.dto.request.RefreshTokenRequest;
 import eum.user.domain.auth.application.dto.response.AccessTokenResponse;
+import eum.user.domain.auth.application.repository.TokenRepository;
 import eum.user.domain.auth.application.repository.UserRepository;
 import eum.user.domain.auth.entity.User;
 import eum.user.global.exception.BadRequestException;
@@ -20,10 +21,12 @@ import java.util.Date;
 public class RefreshUseCase {
 
     private final UserRepository userRepository;
+    private final TokenRepository tokenRepository;
     private final JwtUtil jwtUtil;
 
     public AccessTokenResponse refreshAccessToken(RefreshTokenRequest request) {
-        if (jwtUtil.validateToken(request.refreshToken()) && jwtUtil.isRefreshToken(request.refreshToken())) {
+        if (jwtUtil.validateToken(request.refreshToken()) && jwtUtil.isRefreshToken(request.refreshToken())
+                && !tokenRepository.isBlacklisted(request.refreshToken())) {
             String userId = jwtUtil.getUserIdFromToken(request.refreshToken());
             User user = userRepository.findById(userId)
                     .orElseThrow(() -> new UserNotFoundException("User Not Found"));
