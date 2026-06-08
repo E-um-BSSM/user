@@ -20,9 +20,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.io.IOException;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.Date;
 import java.util.Optional;
 
@@ -67,8 +64,7 @@ public class CustomOAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHa
         tokenRepository.saveRefreshToken(user.getId(), refreshToken, jwtProperties.getRefreshExpiration());
 
         Date expirationDate = jwtUtil.getExpirationDateFromToken(accessToken);
-        String expiresIn = LocalDateTime.ofInstant(expirationDate.toInstant(), ZoneId.systemDefault())
-                .format(DateTimeFormatter.ISO_DATE_TIME);
+        long expiresIn = (expirationDate.getTime() - System.currentTimeMillis()) / 1000;
 
         String redirectUrl = UriComponentsBuilder.fromUriString(frontendCallbackUrl)
                 .queryParam("access_token", accessToken)

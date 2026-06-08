@@ -7,9 +7,9 @@ public record AccessTokenResponse(
         String accessToken,
 
         @JsonProperty("expires_in")
-        String expiresIn
+        long expiresIn
 ) {
-    public static AccessTokenResponse from(String accessToken, String expiresIn) {
+    public static AccessTokenResponse from(String accessToken, long expiresIn) {
         return new AccessTokenResponse(accessToken, expiresIn);
     }
 }
