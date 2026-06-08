@@ -19,7 +19,7 @@ public record SignInResponse(
         String refreshToken,
 
         @JsonProperty("expires_in")
-        String expiresIn,
+        long expiresIn,
 
         Long currency,
 
@@ -36,7 +36,7 @@ public record SignInResponse(
 ) {
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ISO_LOCAL_DATE_TIME;
 
-    public static SignInResponse from(User user, String accessToken, String refreshToken, String expiresIn) {
+    public static SignInResponse from(User user, String accessToken, String refreshToken, long expiresIn) {
         return new SignInResponse(
                 user.getUsername(),
                 user.getSystemRole().toString(),

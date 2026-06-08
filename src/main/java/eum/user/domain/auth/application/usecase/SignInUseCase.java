@@ -16,9 +16,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.Date;
 
 @Service
@@ -57,8 +54,7 @@ public class SignInUseCase {
         tokenRepository.saveRefreshToken(user.getId(), refreshToken, jwtProperties.getRefreshExpiration());
 
         Date expirationDate = jwtUtil.getExpirationDateFromToken(accessToken);
-        String expiresIn = LocalDateTime.ofInstant(expirationDate.toInstant(), ZoneId.systemDefault())
-                .format(DateTimeFormatter.ISO_DATE_TIME);
+        long expiresIn = (expirationDate.getTime() - System.currentTimeMillis()) / 1000;
 
         return SignInResponse.from(user, accessToken, refreshToken, expiresIn);
     }

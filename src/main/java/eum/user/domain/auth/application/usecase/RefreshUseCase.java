@@ -11,9 +11,6 @@ import eum.user.global.util.JwtUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.Date;
 
 @Service
@@ -32,8 +29,7 @@ public class RefreshUseCase {
                     .orElseThrow(() -> new UserNotFoundException("User Not Found"));
             String newAccessToken = jwtUtil.generateAccessToken(userId, user.getEmail());
             Date newExpiresIn = jwtUtil.getExpirationDateFromToken(newAccessToken);
-            String expiresIn = LocalDateTime.ofInstant(newExpiresIn.toInstant(), ZoneId.systemDefault())
-                    .format(DateTimeFormatter.ISO_DATE_TIME);
+            long expiresIn = (newExpiresIn.getTime() - System.currentTimeMillis()) / 1000;
 
             return AccessTokenResponse.from(newAccessToken, expiresIn);
         }
